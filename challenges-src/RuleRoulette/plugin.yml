@@ -1,0 +1,13 @@
+name: RuleRoulette
+version: '1.0'
+main: craftkit.ruleroulette.RuleRoulette
+api-version: '1.20.5'
+description: Every few minutes a new rule that hurts whoever breaks it.
+commands:
+  roulette:
+    description: Starts or stops the rule roulette, or draws the next rule now.
+    usage: /<command> start [minutes] | skip | stop
+    permission: ruleroulette.use
+permissions:
+  ruleroulette.use:
+    default: op

@@ -1,0 +1,13 @@
+name: SharedHealth
+version: '1.0'
+main: craftkit.sharedhealth.SharedHealth
+api-version: '1.20.5'
+description: Every player shares one health and hunger bar.
+commands:
+  sharedhealth:
+    description: Starts or stops the shared health challenge.
+    usage: /<command> start | stop
+    permission: sharedhealth.use
+permissions:
+  sharedhealth.use:
+    default: op

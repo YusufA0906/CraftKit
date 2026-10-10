@@ -1,0 +1,25 @@
+# Fetched again when needed (Java runtimes, version lists, the Paper API, the playit agent)
+/cache/
+/runtimes/
+/tools/playit.exe
+
+# Built by build.bat
+/dist/
+/build/
+*.spec
+
+# This machine's own data: servers, the server list, settings and secrets
+/servers/
+/servers.json
+/settings.json
+/backups/
+
+# The owner's challenge jars are not ours to hand out; CraftKit's own four are built from challenges-src/
+/challenges/*.jar
+!/challenges/InventoryShuffle.jar
+!/challenges/RisingLava.jar
+!/challenges/RuleRoulette.jar
+!/challenges/SharedHealth.jar
+
+__pycache__/
+*.pyc

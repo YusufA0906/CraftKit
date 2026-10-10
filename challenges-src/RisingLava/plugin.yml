@@ -1,0 +1,13 @@
+name: RisingLava
+version: '1.0'
+main: craftkit.risinglava.RisingLava
+api-version: '1.20.5'
+description: Lava rises from the bottom of the world around the players.
+commands:
+  risinglava:
+    description: Starts, pauses or stops the rising lava.
+    usage: /<command> start [seconds per layer] [starting height] | pause | stop
+    permission: risinglava.use
+permissions:
+  risinglava.use:
+    default: op

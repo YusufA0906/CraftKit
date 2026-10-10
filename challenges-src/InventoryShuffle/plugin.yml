@@ -1,0 +1,13 @@
+name: InventoryShuffle
+version: '1.0'
+main: craftkit.inventoryshuffle.InventoryShuffle
+api-version: '1.20.5'
+description: Every few minutes each player's inventory goes to another player.
+commands:
+  invshuffle:
+    description: Starts or stops the inventory shuffle, or shuffles now.
+    usage: /<command> start [seconds] | stop | now
+    permission: inventoryshuffle.use
+permissions:
+  inventoryshuffle.use:
+    default: op

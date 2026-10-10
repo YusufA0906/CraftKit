@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>CraftKit remote</title>
+<!-- The page a phone opens from CraftKit's Automation page. Served by craftkit/remote.py. -->
+<style>
+  :root {
+    /* the same tokens as ui/app.css (this page is served on its own, so they are copied here) */
+    --accent: #2383e2; --accent-fg: #fff; --ok: #448361; --ok-soft: #edf3ec; --warn: #d9730d; --err: #d44c47; --err-soft: #fdebec;
+    --bg: #fff; --card: #fff; --inset: #f1f1ef; --text: #37352f; --muted: #787774; --line: #e9e9e7;
+    --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --ok: #5bab7d; --ok-soft: #243d30; --warn: #d08a50; --err: #e2635f; --err-soft: #4b2b29;
+      --bg: #191919; --card: #252525; --inset: #2a2a2a; --text: #d4d4d4; --muted: #9b9b9b; --line: #303030; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 var(--font); background: var(--bg); color: var(--text);
+    padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); -webkit-text-size-adjust: 100%; }
+  main { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  header { display: flex; align-items: center; gap: 10px; padding: 4px 2px; }
+  .logo { width: 32px; height: 32px; border-radius: 8px; background: var(--ok); display: grid; place-items: center; flex: none; }
+  .logo svg { width: 18px; height: 18px; stroke: var(--accent-fg); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  h1 { font-size: 19px; margin: 0; font-weight: 650; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  h2 { font-size: 13px; margin: 0 0 8px; font-weight: 600; color: var(--muted); }
+  .muted { color: var(--muted); font-size: 13px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 18px; border-radius: 11px;
+    border: 1px solid var(--line); background: var(--inset); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+  .btn.stop { background: var(--err); border-color: var(--err); color: var(--accent-fg); }
+  .btn.wide { width: 100%; }
+  .btn:disabled { opacity: .45; }
+  .btn:active { opacity: .75; }
+  input { font: inherit; color: var(--text); background: var(--inset); border: 1px solid var(--line); border-radius: 11px; min-height: 46px; padding: 0 14px; width: 100%; min-width: 0; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .state { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
+  .run .dot { background: var(--ok); box-shadow: 0 0 0 4px var(--ok-soft); }
+  .busy .dot { background: var(--warn); }
+  .bad .dot { background: var(--err); box-shadow: 0 0 0 4px var(--err-soft); }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .tile { background: var(--inset); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+  .tile b { display: block; font-size: 19px; font-variant-numeric: tabular-nums; }
+  .tile span { font-size: 12px; color: var(--muted); }
+  .players { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: var(--inset); border-radius: 20px; padding: 3px 11px; font-size: 14px; }
+  pre { margin: 0; font: 11.5px/1.5 var(--mono); background: var(--inset); border-radius: 10px; padding: 10px; height: 38vh; overflow: auto;
+    white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); }
+  form { display: flex; gap: 8px; margin-top: 10px; }
+  .err { color: var(--err); font-size: 14px; min-height: 20px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header><div class="logo"><svg viewBox="0 0 24 24"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.5 7 12 11.5 20.5 7M12 11.5v10"/></svg></div><h1 id="name">CraftKit</h1></header>
+
+  <section class="card" id="login" hidden>
+    <h2>Access code</h2>
+    <p class="muted" style="margin:0 0 12px">It is shown on CraftKit's Automation page, on the PC that runs the server.</p>
+    <form id="login-form" style="margin:0"><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" aria-label="Access code"><button class="btn primary">Open</button></form>
+    <div class="err" id="login-err"></div>
+  </section>
+
+  <div id="app" hidden>
+    <section class="card">
+      <div class="state" id="state"><span class="dot"></span><span id="state-text">…</span></div>
+      <div style="height:12px"></div>
+      <button class="btn primary wide" id="power">Start</button>
+      <div class="err" id="power-err"></div>
+    </section>
+    <section class="card" id="numbers" hidden>
+      <div class="tiles">
+        <div class="tile"><b id="tps">–</b><span>TPS</span></div>
+        <div class="tile"><b id="cpu">–</b><span>Processor</span></div>
+        <div class="tile"><b id="ram">–</b><span>Memory</span></div>
+      </div>
+    </section>
+    <section class="card" id="who" hidden><h2 id="who-head">Online</h2><div class="players" id="players"></div></section>
+    <section class="card">
+      <h2>Console</h2>
+      <pre id="log"></pre>
+      <form id="cmd-form"><input id="cmd" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Command, e.g. say Hello" aria-label="Command"><button class="btn" id="send">Send</button></form>
+    </section>
+  </div>
+</main>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const post = (path, body = {}) => fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+let timer = null, lastLog = "";
+
+async function login(code) {
+  const r = await post("/login", { code });
+  if (r.ok) { history.replaceState(null, "", "/"); return start(); }      // drop the code from the address bar
+  $("#login").hidden = false; $("#app").hidden = true;
+  $("#login-err").textContent = code ? ((await r.json()).error || "That code isn't right.") : "";
+}
+function start() { $("#login").hidden = true; $("#app").hidden = false; clearInterval(timer); timer = setInterval(refresh, 3000); refresh(); }
+async function refresh() {
+  if (document.visibilityState !== "visible") return;
+  let r;
+  try { r = await fetch("/state"); } catch { $("#state-text").textContent = "Can't reach CraftKit. Is the PC on and CraftKit open?"; $("#state").className = "state bad"; return; }
+  if (r.status === 401) { clearInterval(timer); return login(""); }
+  const s = await r.json(), up = s.state === "running", busy = s.state === "starting" || s.state === "stopping";
+  $("#name").textContent = s.name || "CraftKit";
+  $("#state").className = "state " + (up ? "run" : busy ? "busy" : s.state === "crashed" ? "bad" : "");
+  $("#state-text").textContent = s.task ? s.task : !s.name ? "No server picked in CraftKit"
+    : up ? `Running · ${s.players.length} online` : s.state === "starting" ? "Starting…" : s.state === "stopping" ? "Saving and stopping…" : s.state === "crashed" ? "Stopped unexpectedly" : "Stopped";
+  const p = $("#power");
+  p.textContent = up || busy ? "Stop" : "Start"; p.className = "btn wide " + (up || busy ? "stop" : "primary");
+  p.disabled = s.state === "stopping" || !s.name || !!s.task;
+  $("#numbers").hidden = !up;
+  $("#tps").textContent = s.tps == null ? "–" : s.tps.toFixed(1); $("#cpu").textContent = s.cpu == null ? "–" : Math.round(s.cpu) + "%";
+  $("#ram").textContent = s.ram_mb == null ? "–" : (s.ram_mb / 1024).toFixed(1) + " GB";
+  $("#who").hidden = !up || !s.players.length; $("#who-head").textContent = `Online · ${s.players.length}`;
+  $("#players").textContent = "";
+  for (const n of s.players) { const c = document.createElement("span"); c.className = "chip"; c.textContent = n; $("#players").append(c); }
+  const text = s.console.join("\n");
+  if (text !== lastLog) { const log = $("#log"), stick = log.scrollHeight - log.scrollTop - log.clientHeight < 40; log.textContent = lastLog = text; if (stick) log.scrollTop = log.scrollHeight; }
+  $("#send").disabled = $("#cmd").disabled = !up;
+}
+$("#login-form").addEventListener("submit", e => { e.preventDefault(); login($("#code").value); });
+$("#power").addEventListener("click", async () => {
+  const stopping = $("#power").textContent === "Stop";
+  if (stopping && !confirm("Stop the server? Everyone online is disconnected.")) return;
+  $("#power").disabled = true; $("#power-err").textContent = "";
+  const r = await (await post(stopping ? "/stop" : "/start")).json();
+  if (r.error) $("#power-err").textContent = r.error;
+  setTimeout(refresh, 600);
+});
+$("#cmd-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const text = $("#cmd").value.trim(); if (!text) return;
+  const r = await (await post("/command", { text })).json();
+  if (!r.error) $("#cmd").value = "";
+  setTimeout(refresh, 500);
+});
+document.addEventListener("visibilitychange", refresh);
+login(decodeURIComponent(location.hash.slice(1)));          // the QR code's link carries the code after the #, which is never sent to a server
+</script>
+</body>
+</html>
