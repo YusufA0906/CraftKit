@@ -17,6 +17,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 def _window_background(theme):
     """The page colour the window starts with, so a dark theme doesn't flash white while the page loads."""
+    if theme == "glass":
+        return "#1c2334"                             # --backdrop in ui/app.css
     dark = theme == "dark"
     if theme == "system":
         try:

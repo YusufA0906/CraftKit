@@ -370,10 +370,12 @@ function segChanged(name) {
 
 /* ---------- theme ---------- */
 const media = matchMedia("(prefers-color-scheme: dark)");
+const THEMES = ["light", "dark", "glass", "system"];     // the same list as THEMES in craftkit/webapp.py
 function applyTheme(choice) {
-  const dark = choice === "dark" || (choice === "system" && media.matches);
-  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  if (!THEMES.includes(choice)) choice = "system";
+  document.documentElement.dataset.theme = choice === "system" ? (media.matches ? "dark" : "light") : choice;
   markSeg("set-theme", choice);
+  remember("theme", choice);                             // init() paints with it before the settings arrive
 }
 // a change of theme cross-fades (not the first paint, which init() does with applyTheme directly)
 function fadeTheme(choice) {
@@ -599,7 +601,7 @@ function palItems() {
     items.push({ kind: group, label: $("span", b).textContent, sub: PAGES[page].sub, icon: $("svg", b).outerHTML, run: () => go(page) });
   }
   const set = (label, sub, sel) => items.push({ kind: "Setting", label, sub, run: () => setShow(sel) });
-  set("Theme: light, dark or match Windows", "Settings › Appearance", '[data-name="set-theme"] button.on');
+  set("Theme: light, dark, Glass or match Windows", "Settings › Appearance", '[data-name="set-theme"] button.on');
   set("Window size", "Settings › Appearance", "#set-window");
   set("Folder for new servers", "Settings › Servers", "#set-dir-change");
   set("CurseForge API key", "Settings › Downloads", "#set-cf");
@@ -610,6 +612,7 @@ function palItems() {
   act("Open the servers folder", S.settings.servers_dir || "", () => api("open_servers_dir"));
   act(`Switch to ${document.documentElement.dataset.theme === "dark" ? "light" : "dark"} theme`, "", () =>
     setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+  act("Switch to Glass theme", "", () => setTheme("glass"), document.documentElement.dataset.theme !== "glass");
   act(`${$("#action").textContent} ${running() ? S.status.name : cur()?.name || ""}`.trim(), "Ctrl+Enter", barAction, !S.task);
   act("New server", "Servers", () => { go("servers"); svForm(true); });
   act("New server, guided", "Pick a play style and get sensible settings", () => { go("servers"); wzOpen(true); });
@@ -3075,7 +3078,7 @@ $("#help-btn").addEventListener("click", () => helpFor(S.page));
 
 /* ---------- start ---------- */
 (async function init() {
-  applyTheme("system");
+  applyTheme(recall("theme") || "system");
   S.settings = await api("get_settings");
   applyTheme(S.settings.theme);
   await refreshServers();

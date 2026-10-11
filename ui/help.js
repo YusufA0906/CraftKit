@@ -400,7 +400,7 @@ const HELP = [
   { id: "settings", page: "settings", group: "CraftKit", title: "Settings",
     intro: "Settings for CraftKit itself, not for any one server.",
     items: [
-      ["Theme", "Light, dark, or whatever Windows is set to."],
+      ["Theme", "Light, dark, or whatever Windows is set to. Glass shows CraftKit as frosted panes over a picture, with its own colours."],
       ["Window size", "How big CraftKit opens. Remember the last size reopens it the way you left it; the others are fixed sizes; Custom lets you type one."],
       ["Windows notifications", "Notifications from the tray icon: when an alert goes off, and when CraftKit keeps running after its window is closed."],
       ["Keep running in the tray", "On, closing the window hides CraftKit next to the clock instead of quitting; the tray icon opens it again or quits it. Off, closing quits, except while a server runs: then it stays in the tray either way."],

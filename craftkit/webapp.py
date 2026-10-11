@@ -22,6 +22,7 @@ DEFAULT_SERVERS = paths.SERVERS
 WINDOW_PRESETS = {"compact": (1100, 720), "standard": (1240, 840), "large": (1440, 960), "xl": (1680, 1050)}
 WINDOW_MODES = ("remember", *WINDOW_PRESETS, "maximized", "custom")
 MIN_WINDOW = (900, 640)
+THEMES = ("light", "dark", "glass", "system")       # the same list as THEMES in ui/app.js
 TASKBAR = 48                       # leave room for the Windows taskbar
 _JOIN = re.compile(r"\]: (\w{1,16}) joined the game")
 _LEFT = re.compile(r"\]: (\w{1,16}) left the game")
@@ -70,7 +71,7 @@ class Api:
             s = json.loads(SETTINGS.read_text(encoding="utf-8"))
         except Exception:
             s = {}
-        if s.get("theme") not in ("light", "dark", "system"):
+        if s.get("theme") not in THEMES:
             s["theme"] = "system"
         if s.get("window") not in WINDOW_MODES:
             s["window"] = "remember"
@@ -103,7 +104,7 @@ class Api:
     def set_settings(self, changes):
         s = self._load()
         for k, v in changes.items():
-            if k == "theme" and v in ("light", "dark", "system"):
+            if k == "theme" and v in THEMES:
                 s["theme"] = v
             elif k in ("notify", "tray"):
                 s[k] = bool(v)

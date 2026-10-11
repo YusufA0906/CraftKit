@@ -1,5 +1,6 @@
 /* ---------- tokens ---------- */
-/* CraftKit shares ForgeKit's design system (PageForge/ui/app.css); keep the tokens in step.
+/* CraftKit shares ForgeKit's design system (ForgeKit/ui/css/tokens.css); keep the light and dark tokens in step.
+   The Glass theme is CraftKit's own: its tokens follow the dark block, its rules are at the end of this file.
    Notion-inspired: warm neutral surfaces, near-invisible lines, soft grey hover fills, one blue for every action.
    Colour comes from Notion's tag palette (--c-* text colours with --c-*-bg pastels): areas, tags, status, file kinds. */
 :root {
@@ -78,6 +79,52 @@
   --c-blue: #6a9bdc; --c-purple: #a87bdc; --c-pink: #dc6aa4; --c-red: #e2635f;
   --c-gray-bg: #2f2f2f; --c-brown-bg: #4a3228; --c-orange-bg: #4d3423; --c-yellow-bg: #4a3b22; --c-green-bg: #243d30;
   --c-blue-bg: #1b3549; --c-purple-bg: #3a2c47; --c-pink-bg: #482a39; --c-red-bg: #4b2b29;
+}
+/* Glass: frosted panes over a picture (ui/themes/glass.jpg). CraftKit's own theme, not one of ForgeKit's. Its surfaces
+   are see-through, it has its own accent and corners, and the last tokens are used only by its rules at the end of
+   this file. */
+:root[data-theme="glass"] {
+  --bg: rgba(255, 255, 255, .07);
+  --side: rgba(255, 255, 255, .09);
+  --raised: rgba(27, 30, 48, .88);
+  --inset: rgba(0, 0, 0, .2);
+  --field: rgba(255, 255, 255, .07);
+  --line: rgba(255, 255, 255, .14);
+  --line-2: rgba(255, 255, 255, .3);
+  --text: #f3f4f9;
+  --side-text: rgba(255, 255, 255, .84);
+  --muted: rgba(255, 255, 255, .68);
+  --faint: rgba(255, 255, 255, .52);
+  --accent: #675cfe;
+  --accent-2: #574be8;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(103, 92, 254, .32);
+  --accent-text: #bcb7ff;
+  --ring: rgba(150, 142, 255, .45);
+  --hover: rgba(255, 255, 255, .1);
+  --pressed: rgba(255, 255, 255, .17);
+  --scrim: rgba(6, 8, 18, .55);
+  --toast-bg: #262a40;
+  --shadow-float: rgba(255, 255, 255, .14) 0 0 0 1px, rgba(0, 0, 0, .25) 0 3px 8px, rgba(0, 0, 0, .45) 0 12px 40px;
+  --c-gray: #bcc0cc; --c-brown: #dcaa8c; --c-orange: #ffb057; --c-yellow: #ffd666; --c-green: #00ff88;
+  --c-blue: #6cb8ff; --c-purple: #b9a0ff; --c-pink: #ff8cc6; --c-red: #ff4444;
+  --c-gray-bg: rgba(188, 192, 204, .16); --c-brown-bg: rgba(220, 170, 140, .16); --c-orange-bg: rgba(255, 176, 87, .16);
+  --c-yellow-bg: rgba(255, 214, 102, .16); --c-green-bg: rgba(0, 255, 136, .14); --c-blue-bg: rgba(108, 184, 255, .16);
+  --c-purple-bg: rgba(185, 160, 255, .18); --c-pink-bg: rgba(255, 140, 198, .16); --c-red-bg: rgba(255, 68, 68, .18);
+  --r-s: 5px;
+  --r: 8px;
+  --r-l: 14px;
+  --backdrop: #1c2334;                       /* behind the picture, and the window's own colour (CraftKit.pyw) */
+  --dim: rgba(10, 12, 26, .3);               /* a veil over the picture, so text on the panes stays readable */
+  --pane-line: rgba(255, 255, 255, .3);
+  --pane-r: 20px;
+  --pane-gap: 10px;
+  --pane-shadow: 0 8px 32px rgba(0, 0, 0, .37);
+  --glass-blur: blur(12px) saturate(180%);
+  --nav-on: rgba(103, 92, 254, .75);
+  --glow-ok: 0 0 10px #00ff88;
+  --glow-err: 0 0 10px #ff4444;
+  --glow-lift: 0 12px 40px rgba(0, 255, 136, .2);
 }
 
 /* ---------- base ---------- */
@@ -1143,3 +1190,48 @@ kbd {
 .st-head { cursor: default; font-size: 12px; }
 .st-head:hover { background: none; }
 .st-head .pl-face { background: none; }
+
+/* ---------- theme: glass ---------- */
+/* Everything the Glass theme changes beyond its tokens. The sidebar and the main area become two floating panes of
+   frosted glass over the picture. The blur sits on a ::before, not on the pane itself: a pane with backdrop-filter
+   would become the frame for every position: fixed thing inside it. Only panes and floating things blur; cards and
+   rows inside a pane are plain see-through fills, which keeps long lists smooth. */
+:root[data-theme="glass"] {
+  body { background: var(--backdrop) url(themes/glass.jpg) center / cover no-repeat; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--dim); }
+  .app { padding: var(--pane-gap); column-gap: var(--pane-gap); }
+  .sidebar, .main {
+    position: relative; isolation: isolate; background: var(--side); border: 1px solid var(--pane-line);
+    border-radius: var(--pane-r); box-shadow: var(--pane-shadow);
+  }
+  .sidebar::before, .main::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  }
+  .main { overflow: clip; }
+  .jobbar { background: none; }
+  .menu-pop, .modal, .palette, .queue-pop, .drawer, .log { -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+  select option { background: var(--toast-bg); }           /* a native list can't be see-through */
+  .toasts { bottom: calc(var(--bar-h) + var(--pane-gap) + 16px); }
+
+  /* the open page: a solid pill in the accent, as in the sidebar design */
+  .nav-pill { background: var(--nav-on); }
+  .nav-pill::before, .nav-item.active::before { content: none; }
+  .nav:not(.pill) .nav-item.active { background: var(--nav-on); }
+  .nav-item.active, .nav-item.active svg { color: var(--accent-fg); }
+
+  /* running and stopped glow, like the status card's ONLINE and OFFLINE */
+  .status-text.run .st-dot { box-shadow: 0 0 0 3px var(--ok-soft), var(--glow-ok); }
+  .status-text.bad .st-dot { box-shadow: 0 0 0 3px var(--err-soft), var(--glow-err); }
+  .badge-s.ok, .status-text.ok { text-shadow: var(--glow-ok); }
+  .badge-s.bad, .status-text.err { text-shadow: var(--glow-err); }
+
+  /* tiles lift towards the pointer with the green glow */
+  .tile { transition: outline-color var(--t-1), background var(--t-1), transform var(--t-2) var(--ease), box-shadow var(--t-2); }
+  .tile:hover { transform: translateY(-3px); box-shadow: var(--glow-lift); }
+  .home-tile:hover { transform: translateY(-2px); box-shadow: var(--glow-lift); }
+}
+/* at the weight of a plain class, so the cards that are drawn without a box keep their own rules */
+:where(:root[data-theme="glass"]) {
+  .card, .sh-tile { border-radius: var(--r-l); }
+}

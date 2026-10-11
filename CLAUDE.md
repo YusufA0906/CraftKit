@@ -2,13 +2,13 @@
 
 A Windows desktop app (pywebview) for running Minecraft: Java Edition servers: a Python backend in `craftkit/` behind
 one `Api` class, and a single-page UI in `ui/` (`index.html`, `app.js`, `app.css`, and `help.js`, the Help page's text). Sibling of ForgeKit
-(`../PageForge`), whose design system it copies. Not a git repo.
+(`../ForgeKit`), whose design system it copies. Not a git repo.
 
 ## Read first
 | For | Read |
 |---|---|
 | What each page does, folder layout, command lines, what is untested | `README.md` |
-| The UI's components and design tokens | `../PageForge/.claude/skills/forgekit-new-tool/references/architecture.md` (sections 4 and 5 apply here too) |
+| The UI's components and design tokens | `../ForgeKit/.claude/skills/forgekit-new-tool/references/architecture.md` (sections 4 and 5 apply here too) |
 
 ## How the app is put together
 - **A page = five places**: a module in `craftkit/`, methods on `Api` in `craftkit/webapp.py`, a sidebar button plus
@@ -24,6 +24,11 @@ one `Api` class, and a single-page UI in `ui/` (`index.html`, `app.js`, `app.css
   what the result holds (`server`, `content`, `backup`, `restored`, `tunnel`).
 - **Server list**: `servers.json` (`craftkit/servers.py`). Per-server options (memory, flags, backup schedule) live in
   its record. App settings and secrets live in `settings.json`; `get_settings` returns only `has_*` flags for secrets.
+- **Themes**: a theme is a `:root[data-theme="<name>"]` token block in `ui/app.css` (every per-theme token: there is
+  no fallback), a button in the Theme row, the name in `THEMES` (`craftkit/webapp.py` and `ui/app.js`) and the
+  window's starting colour in `CraftKit.pyw`. Glass also has a section of rules at the end of `app.css` and its
+  picture in `ui/themes/`; it blurs through `::before` layers, because `backdrop-filter` on a pane would make it the
+  frame for the `position: fixed` things inside it.
 - **The bottom bar** is the server bar on every page (`updateBar()`, `barAction()`); pages have no action button.
 - **Live vs stopped**: many actions work both ways. `Api._live(id)` decides: running means console commands, stopped
   means editing files (`players.change`, `worlds.edit` / `worlds.live_commands`).

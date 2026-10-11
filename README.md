@@ -2,7 +2,7 @@
 
 Run and manage Minecraft: Java Edition servers from one window. Double-click `CraftKit.pyw` to open it.
 
-Built like ForgeKit (`../PageForge`): a pywebview window, a Python backend behind one `Api` class, and a single-page
+Built like ForgeKit (`../ForgeKit`): a pywebview window, a Python backend behind one `Api` class, and a single-page
 UI that uses ForgeKit's design system.
 
 ## Setup
@@ -65,6 +65,16 @@ Mods & Plugins of the selected server, as a drop would. With **Keep running in t
 Appearance, off by default), closing the window hides it instead of quitting, server or not; the tray icon opens
 or quits it.
 
+**Themes** (Settings › Appearance): Light, Dark, Match Windows, and Glass. Glass is CraftKit's own, made from the
+designs in the owner's Minecraft Server Dashboard project: the sidebar and the main area are two frosted panes over a
+picture (`ui/themes/glass.jpg`), the open page is an indigo pill, a running or crashed server glows green or red, and
+tiles lift towards the pointer. The picture is the wallpaper those designs point at, someone else's artwork saved for
+the owner's own use: it isn't ours to hand out with the app. Swap the file for another picture to change the
+backdrop; without the file the theme shows a plain dark blue. The phone remote keeps following the phone's own light
+or dark setting. A theme is a token block and a section of rules in `ui/app.css`, a button in the Theme row, and an
+entry in `THEMES` (`craftkit/webapp.py` and `ui/app.js`) plus the window's starting colour in `CraftKit.pyw`, so the
+.exe needs a rebuild before a new theme can be saved.
+
 Motion: a page arrives in pieces (its header, then each section, rising in one after another), the sidebar's
 highlight slides to the open page, dialogs and the Ctrl+K list fade in and out, panels that open in place (the new-server form,
 the crash card) grow and shrink, segmented controls slide, toasts glide into place, the status dot of a live server
@@ -86,7 +96,8 @@ quick (about 15 ms instead of 250 ms with 2,000 lines); Follow only switches off
 ```
 CraftKit.pyw        launcher (one instance, window, tray, clean shutdown)
 craftkit/           Python package
-ui/                 index.html, app.js, app.css, icon; help.js is the Help page's text; remote.html is the phone remote's page
+ui/                 index.html, app.js, app.css, icon; help.js is the Help page's text; remote.html is the phone remote's page;
+                    themes/glass.jpg is the Glass theme's backdrop
 tools/make_icon.py  draws ui/icon.png and icon.ico
 servers/            default home for servers CraftKit creates (changeable in Settings)
 runtimes/           Java runtimes CraftKit downloaded, one folder per major version
@@ -182,6 +193,13 @@ restart limit; clone, template, export and re-import (the copy started); updatin
 with pruning; the config editor (a broken YAML file is refused); icon and message; a tuning preset applied and undone
 (the server started with it); trimming a world (2,929 chunks removed, the server loaded it); BlueMap installed and
 its page served; a spark profile; the phone remote (wrong codes, lockout, sign-in, command, stop).
+
+The Glass theme was checked in the browser harness at 1240 × 840 with a stand-in server: picked in Settings and
+saved to `settings.json`, back after a reload with its picture loaded, an unknown theme name refused; Home, Servers,
+Console (warning and error lines), Performance, Backups and Settings looked at stopped, running and crashed, with the
+Ctrl+K list, a dialog, a toast and the sidebar as a rail; and Dark compared before and after, with none of Glass's
+rules reaching it. The other pages, Light side by side, menus, the preview drawer and narrow windows were not looked
+at in Glass.
 
 The motion was checked in the browser harness with a stand-in server: dialogs, the palette and in-place panels open
 and close to the right end states; the console keeps following through 2,600 lines in a burst and stops when
@@ -337,6 +355,8 @@ Not tested, because they need things only the owner has or can do:
 - playit.gg and ngrok tunnels (they need accounts). playit's output format is a best guess.
 - CurseForge search, installs and modpacks (they need an API key).
 - The tray icon, file drag-and-drop and folder pickers (they need the real window, not the browser harness).
+- The Glass theme in the real window: the window's starting colour, whether the blur stays smooth in WebView2 on a
+  long list, and the theme being saved by a rebuilt .exe.
 - From outside the app, with the real window: a second launch bringing the window to the front (also out of the
   tray), files dragged onto the .exe, Keep running in the tray hiding the window and the tray icon bringing it back,
   and the tray's Quit. Tested without the window: the claim and hand-off between two processes, how the files are
