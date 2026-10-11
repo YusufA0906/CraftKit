@@ -23,6 +23,7 @@ WINDOW_PRESETS = {"compact": (1100, 720), "standard": (1240, 840), "large": (144
 WINDOW_MODES = ("remember", *WINDOW_PRESETS, "maximized", "custom")
 MIN_WINDOW = (900, 640)
 THEMES = ("light", "dark", "glass", "system")       # the same list as THEMES in ui/app.js
+BACKDROPS = ("aurora", "mist", "cabin", "moonlight", "sunset")     # the Glass theme's pictures, as BACKDROPS in ui/app.js
 TASKBAR = 48                       # leave room for the Windows taskbar
 _JOIN = re.compile(r"\]: (\w{1,16}) joined the game")
 _LEFT = re.compile(r"\]: (\w{1,16}) left the game")
@@ -73,6 +74,8 @@ class Api:
             s = {}
         if s.get("theme") not in THEMES:
             s["theme"] = "system"
+        if s.get("backdrop") not in BACKDROPS:
+            s["backdrop"] = BACKDROPS[0]
         if s.get("window") not in WINDOW_MODES:
             s["window"] = "remember"
         size = s.get("window_size")
@@ -93,7 +96,7 @@ class Api:
 
     def get_settings(self):
         s = self._load()
-        return {"theme": s["theme"], "notify": s["notify"], "tray": s["tray"], "has_tray": self._tray is not None,
+        return {"theme": s["theme"], "backdrop": s["backdrop"], "notify": s["notify"], "tray": s["tray"], "has_tray": self._tray is not None,
                 "has_curseforge_key": bool(s.get("curseforge_key")),
                 "has_ngrok_token": bool(s.get("ngrok_token")), "has_duckdns_token": bool(s.get("duckdns_token")),
                 "servers_dir": s["servers_dir"], "default_servers_dir": str(DEFAULT_SERVERS),
@@ -106,6 +109,8 @@ class Api:
         for k, v in changes.items():
             if k == "theme" and v in THEMES:
                 s["theme"] = v
+            elif k == "backdrop" and v in BACKDROPS:
+                s["backdrop"] = v
             elif k in ("notify", "tray"):
                 s[k] = bool(v)
             elif k in ("curseforge_key", "ngrok_token"):

@@ -1197,7 +1197,7 @@ kbd {
    would become the frame for every position: fixed thing inside it. Only panes and floating things blur; cards and
    rows inside a pane are plain see-through fills, which keeps long lists smooth. */
 :root[data-theme="glass"] {
-  body { background: var(--backdrop) url(themes/glass.jpg) center / cover no-repeat; }
+  body { background: var(--backdrop) var(--picture, url(themes/glass.jpg)) center / cover no-repeat; }
   body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--dim); }
   .app { padding: var(--pane-gap); column-gap: var(--pane-gap); }
   .sidebar, .main {
@@ -1231,6 +1231,21 @@ kbd {
   .tile:hover { transform: translateY(-3px); box-shadow: var(--glow-lift); }
   .home-tile:hover { transform: translateY(-2px); box-shadow: var(--glow-lift); }
 }
+/* The pictures to choose from (Settings > Appearance > Glass picture). The page carries the chosen name and each
+   button of the picker its own, so one rule serves both. */
+[data-backdrop="aurora"] { --picture: url(themes/glass.jpg); }
+[data-backdrop="mist"] { --picture: url(themes/mist.jpg); }
+[data-backdrop="cabin"] { --picture: url(themes/cabin.jpg); }
+[data-backdrop="moonlight"] { --picture: url(themes/moonlight.jpg); }
+[data-backdrop="sunset"] { --picture: url(themes/sunset.jpg); }
+.bd-pick { display: flex; gap: 8px; flex: none; }
+.bd-pick button {
+  width: 68px; height: 42px; border-radius: var(--r); background: var(--inset) var(--picture) center / cover no-repeat;
+  outline: 1px solid var(--line-2); outline-offset: -1px; cursor: pointer;
+  transition: outline-color var(--t-1), transform var(--t-1);
+}
+.bd-pick button:hover { transform: translateY(-1px); }
+.bd-pick button.on { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 /* at the weight of a plain class, so the cards that are drawn without a box keep their own rules */
 :where(:root[data-theme="glass"]) {
   .card, .sh-tile { border-radius: var(--r-l); }

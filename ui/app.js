@@ -375,12 +375,32 @@ function applyTheme(choice) {
   if (!THEMES.includes(choice)) choice = "system";
   document.documentElement.dataset.theme = choice === "system" ? (media.matches ? "dark" : "light") : choice;
   markSeg("set-theme", choice);
+  $("#set-backdrop-row").hidden = choice !== "glass";
   remember("theme", choice);                             // init() paints with it before the settings arrive
 }
+// The Glass theme's picture: the name picks a --picture rule in app.css, for the page and for its own button.
+const BACKDROPS = { aurora: "Aurora", mist: "Mist", cabin: "Cabin", moonlight: "Moonlight", sunset: "Sunset" };   // the same names as BACKDROPS in craftkit/webapp.py
+$("#set-backdrop").innerHTML = Object.entries(BACKDROPS).map(([k, label]) =>
+  `<button data-backdrop="${k}" title="${esc(label)}" aria-label="${esc(label)}"></button>`).join("");
+function applyBackdrop(name) {
+  if (!BACKDROPS[name]) name = "aurora";
+  document.documentElement.dataset.backdrop = name;
+  $$("#set-backdrop button").forEach(b => { b.classList.toggle("on", b.dataset.backdrop === name); b.setAttribute("aria-pressed", b.dataset.backdrop === name); });
+  $("#set-backdrop-note").textContent = `The picture behind the panes: ${BACKDROPS[name]}.`;
+  remember("backdrop", name);
+}
+$("#set-backdrop").addEventListener("click", e => {
+  const name = e.target.closest("button")?.dataset.backdrop;
+  if (!name || name === S.settings.backdrop) return;
+  S.settings.backdrop = name;
+  fadeTheme(S.settings.theme, name);
+  api("set_settings", { backdrop: name });
+});
 // a change of theme cross-fades (not the first paint, which init() does with applyTheme directly)
-function fadeTheme(choice) {
-  if (!document.startViewTransition || calm.matches || document.hidden) return applyTheme(choice);
-  const t = document.startViewTransition(() => applyTheme(choice));
+function fadeTheme(choice, backdrop) {
+  const apply = () => { applyTheme(choice); if (backdrop) applyBackdrop(backdrop); };
+  if (!document.startViewTransition || calm.matches || document.hidden) return apply();
+  const t = document.startViewTransition(apply);
   t.ready.catch(() => { });                              // skipped (the window got hidden): the theme is applied anyway
   t.finished.catch(() => { });
 }
@@ -602,6 +622,7 @@ function palItems() {
   }
   const set = (label, sub, sel) => items.push({ kind: "Setting", label, sub, run: () => setShow(sel) });
   set("Theme: light, dark, Glass or match Windows", "Settings › Appearance", '[data-name="set-theme"] button.on');
+  if (S.settings.theme === "glass") set("Glass picture", "Settings › Appearance", "#set-backdrop button.on");
   set("Window size", "Settings › Appearance", "#set-window");
   set("Folder for new servers", "Settings › Servers", "#set-dir-change");
   set("CurseForge API key", "Settings › Downloads", "#set-cf");
@@ -738,6 +759,7 @@ function setShow(sel) {
 function renderSettings() {
   const st = S.settings;
   markSeg("set-theme", st.theme);
+  applyBackdrop(st.backdrop);
   $("#set-notify").checked = st.notify;
   $("#set-tray").checked = st.tray && st.has_tray; $("#set-tray").disabled = !st.has_tray;
   $("#set-tray-note").textContent = st.has_tray ? "Closing the window hides CraftKit next to the clock instead of quitting; the tray icon opens or quits it. While a server runs it stays there either way."
@@ -3078,9 +3100,9 @@ $("#help-btn").addEventListener("click", () => helpFor(S.page));
 
 /* ---------- start ---------- */
 (async function init() {
-  applyTheme(recall("theme") || "system");
+  applyTheme(recall("theme") || "system"); applyBackdrop(recall("backdrop"));
   S.settings = await api("get_settings");
-  applyTheme(S.settings.theme);
+  applyTheme(S.settings.theme); applyBackdrop(S.settings.backdrop);
   await refreshServers();
   const tail = await api("console_tail");
   CO.since = tail.status.since;

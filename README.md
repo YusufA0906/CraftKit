@@ -67,10 +67,13 @@ or quits it.
 
 **Themes** (Settings › Appearance): Light, Dark, Match Windows, and Glass. Glass is CraftKit's own, made from the
 designs in the owner's Minecraft Server Dashboard project: the sidebar and the main area are two frosted panes over a
-picture (`ui/themes/glass.jpg`), the open page is an indigo pill, a running or crashed server glows green or red, and
-tiles lift towards the pointer. The picture is the wallpaper those designs point at, someone else's artwork saved for
-the owner's own use: it isn't ours to hand out with the app. Swap the file for another picture to change the
-backdrop; without the file the theme shows a plain dark blue. The phone remote keeps following the phone's own light
+picture, the open page is an indigo pill, a running or crashed server glows green or red, and tiles lift towards the
+pointer. While Glass is on, a **Glass picture** row under the Theme row offers five pictures (in `ui/themes/`: Aurora
+is `glass.jpg`, the wallpaper those designs point at, then Mist, Cabin, Moonlight and Sunset, which the owner picked);
+the choice is `backdrop` in `settings.json`. They are other people's artwork saved for the owner's own use: they
+aren't ours to hand out with the app. To add one, put the file in `ui/themes/`, give it a `[data-backdrop]` rule in
+the Glass section of `ui/app.css` and add its name to `BACKDROPS` (`craftkit/webapp.py` and `ui/app.js`); without
+its file a picture shows as plain dark blue. The phone remote keeps following the phone's own light
 or dark setting. A theme is a token block and a section of rules in `ui/app.css`, a button in the Theme row, and an
 entry in `THEMES` (`craftkit/webapp.py` and `ui/app.js`) plus the window's starting colour in `CraftKit.pyw`, so the
 .exe needs a rebuild before a new theme can be saved.
@@ -97,7 +100,7 @@ quick (about 15 ms instead of 250 ms with 2,000 lines); Follow only switches off
 CraftKit.pyw        launcher (one instance, window, tray, clean shutdown)
 craftkit/           Python package
 ui/                 index.html, app.js, app.css, icon; help.js is the Help page's text; remote.html is the phone remote's page;
-                    themes/glass.jpg is the Glass theme's backdrop
+                    themes/ holds the Glass theme's pictures
 tools/make_icon.py  draws ui/icon.png and icon.ico
 servers/            default home for servers CraftKit creates (changeable in Settings)
 runtimes/           Java runtimes CraftKit downloaded, one folder per major version
@@ -200,6 +203,10 @@ Console (warning and error lines), Performance, Backups and Settings looked at s
 Ctrl+K list, a dialog, a toast and the sidebar as a rail; and Dark compared before and after, with none of Glass's
 rules reaching it. The other pages, Light side by side, menus, the preview drawer and narrow windows were not looked
 at in Glass.
+
+The Glass picture row was checked in the same harness: each of the five pictures picked, loaded behind the panes and
+saved to `settings.json`, the choice back after a reload, an unknown name refused, and the row hidden in Dark with no
+picture behind the page. Not checked: the row in the real window, and a settings import that carries a choice.
 
 The motion was checked in the browser harness with a stand-in server: dialogs, the palette and in-place panels open
 and close to the right end states; the console keeps following through 2,600 lines in a burst and stops when
