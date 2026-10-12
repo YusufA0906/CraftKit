@@ -183,12 +183,14 @@ function go(page, keep = false) {
   $("#insp-toggle").hidden = !$(`#page-${page} .options:not([hidden])`);
   // breadcrumb, page icon and area colour all come from the page's sidebar item
   const item = $(`.nav-item[data-page="${page}"]`), folder = item?.closest(".nav-group");
-  $("#crumb").innerHTML = (folder ? `<span>${esc($(".nav-head span", folder).textContent)}</span><i>/</i>` : "")
-    + `<b>${esc(item ? $("span", item).textContent : P.title)}</b>`;
   $("#page-icon").innerHTML = item ? $("svg", item).outerHTML : "";
+  $("#crumb").innerHTML = `<span class="crumb-icon" aria-hidden="true">${$("#page-icon").innerHTML}</span>`
+    + (folder ? `<span>${esc($(".nav-head span", folder).textContent)}</span><i>/</i>` : "")
+    + `<b>${esc(item ? $("span", item).textContent : P.title)}</b>`;
   $(".main").dataset.page = page;
   if (folder) $(".main").dataset.group = folder.dataset.group; else delete $(".main").dataset.group;
   if (!keep) pages.scrollTop = 0;
+  markScrolled();
   if (old && at.height) {                                // the page being left fades out where it was, under the new one
     Object.assign(old.style, { top: at.top + "px", left: at.left + "px", width: at.width + "px",
       height: Math.max(0, Math.min(at.height, pages.clientHeight - at.top)) + "px" });
@@ -241,7 +243,7 @@ function navPill(glide) {
   pill.classList.toggle("still", !glide || !pill.classList.contains("shown"));
   pill.style.setProperty("--y", y + "px");
   pill.style.setProperty("--h", item.offsetHeight + "px");
-  pill.style.setProperty("--g", getComputedStyle(item).getPropertyValue("--g") || "var(--accent)");
+  pill.style.setProperty("--g", getComputedStyle(item).getPropertyValue("--g") || "var(--accent-text)");
   pill.classList.add("shown");
 }
 const pillWatch = new ResizeObserver(() => navPill(false));
@@ -293,6 +295,9 @@ function fitNow() {
   if (opt._off !== above) opt.style.setProperty("--insp-off", opt._off = above);
 }
 $(".pages").addEventListener("scroll", fitInspector, { passive: true });
+// past the page's own header, the top bar gains a hairline and the page's icon (light and dark draw them: app.css)
+function markScrolled() { $(".main").classList.toggle("scrolled", $(".pages").scrollTop > $(".page-head").offsetHeight - 12); }
+$(".pages").addEventListener("scroll", markScrolled, { passive: true });
 // a page is measured while it is still rising in; measure again once it has landed
 $(".pages").addEventListener("animationend", e => { if (e.animationName === "rise") fitInspector(); });
 const inspWatch = new ResizeObserver(fitInspector);

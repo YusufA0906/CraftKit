@@ -29,6 +29,12 @@ one `Api` class, and a single-page UI in `ui/` (`index.html`, `app.js`, `app.css
   window's starting colour in `CraftKit.pyw`. Glass also has a section of rules at the end of `app.css` and its
   picture in `ui/themes/`; it blurs through `::before` layers, because `backdrop-filter` on a pane would make it the
   frame for the `position: fixed` things inside it.
+- **Three layers in `app.css`**: the rules up to "theme: light and dark" are the plain base, and what Glass builds
+  on. That section draws Light and Dark (ForgeKit's design system: sheets, cards, green accent, area glow) inside
+  `:where(:root:not([data-theme="glass"]))`, so each rule weighs the same as the base rule it replaces. A change to
+  how Light and Dark look goes there; a change to the base also changes Glass. When a new base rule sets something
+  that section also sets with the same weight (a one-class modifier of `.card`, `.btn`, `.up-row`), the section
+  wins: name the modifier there too. A page with no split layout is `class="page boxed"` (the page itself is the card).
 - **The bottom bar** is the server bar on every page (`updateBar()`, `barAction()`); pages have no action button.
 - **Live vs stopped**: many actions work both ways. `Api._live(id)` decides: running means console commands, stopped
   means editing files (`players.change`, `worlds.edit` / `worlds.live_commands`).
@@ -109,7 +115,8 @@ one `Api` class, and a single-page UI in `ui/` (`index.html`, `app.js`, `app.css
 - The .exe built in this folder reads `ui/` from this folder (`paths.UI`), so page changes need no rebuild but a new
   `Api` method does: `api()` in `app.js` says so when a method is missing.
 - Paths come from `craftkit/paths.py`, never `__file__`. Files use LF line endings.
-- UI: no colour literals or gradients in new CSS, escape with `esc()` before `innerHTML`, class names must not
+- UI: no colour literals or gradients in new CSS (a new one is a token; tints are `color-mix` of a token, as
+  `--accent-soft` and the `--area-*` set are), escape with `esc()` before `innerHTML`, class names must not
   collide with shared ones (`.info`, `.note`, `.badge` already mean something).
 - Git Bash paths (`/c/Users/...`) are not Windows paths: pass `C:\...` paths to Python.
 

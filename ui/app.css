@@ -1,14 +1,21 @@
 /* ---------- tokens ---------- */
-/* CraftKit shares ForgeKit's design system (ForgeKit/ui/css/tokens.css); keep the light and dark tokens in step.
-   The Glass theme is CraftKit's own: its tokens follow the dark block, its rules are at the end of this file.
-   Notion-inspired: warm neutral surfaces, near-invisible lines, soft grey hover fills, one blue for every action.
-   Colour comes from Notion's tag palette (--c-* text colours with --c-*-bg pastels): areas, tags, status, file kinds. */
+/* CraftKit shares ForgeKit's design system (ForgeKit/docs/design-system.md, ForgeKit/ui/css/tokens.css); keep the
+   light and dark tokens in step. Two rounded sheets (the sidebar and the page) float on a canvas, content sits in
+   cards, one green for every action, and a colour per sidebar folder from the tag palette (--c-* text colours with
+   --c-*-bg pastels): areas, tags, status, file kinds. Gradients and glows are tokens: a rule uses one by name.
+   The rules that draw light and dark this way are in "theme: light and dark" near the end of this file.
+   The Glass theme is CraftKit's own: its tokens are the third block below, its rules are at the end of this file,
+   and it sets its own accent and corners, so nothing in this first block reaches it except what it shares. */
 :root {
   --font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;   /* headings, big numbers */
   --mono: "Cascadia Mono", Consolas, monospace;
-  --r-s: 4px;
-  --r: 6px;
-  --r-l: 10px;
+  --r-s: 6px;                                /* tags, small buttons, segments */
+  --r: 9px;                                  /* buttons, fields, rows, tiles */
+  --r-l: 14px;                               /* cards, popovers, the search bar */
+  --r-xl: 18px;                              /* the two sheets, dialogs */
+  --r-pill: 99px;                            /* meters, progress bars, pills */
+  --gap: 8px;                                /* the canvas showing round and between the sheets */
   --ease: cubic-bezier(.2, 0, 0, 1);
   --ease-out: cubic-bezier(.16, 1, .3, 1);   /* things arriving: fast start, soft landing */
   --t-0: .1s;                                /* fills under the pointer */
@@ -23,62 +30,101 @@
   --insp-w: 304px;
   --top-h: 44px;
   --bar-h: 52px;
-  --accent: #2383e2;
-  --accent-2: #0b74d6;                       /* the primary button under the pointer */
+  /* The action colour: the fill, the fill under the pointer, and the colour as text in each theme. White reads at
+     4.5:1 on both fills, and the text colours on every surface. */
+  --accent: #0d8558;
+  --accent-2: #0a7049;                       /* the primary button under the pointer, and the foot of its gradient */
+  --accent-text-l: #0a6b47; --accent-text-d: #45cf93;
   --accent-fg: #ffffff;
-  --accent-soft: rgba(35, 131, 226, .14);
-  --ring: rgba(35, 131, 226, .3);
+  --accent-soft: color-mix(in srgb, var(--accent-text) 15%, transparent);   /* a tint comes from a mix, not a number */
+  --ring: color-mix(in srgb, var(--accent-text) 36%, transparent);
+  --focus: 0 0 0 3px var(--ring);            /* the ring round a field that has focus */
+  --grad-accent: linear-gradient(180deg, var(--accent), var(--accent-2));
   --ok: var(--c-green); --warn: var(--c-orange); --err: var(--c-red);
   --ok-soft: var(--c-green-bg); --warn-soft: var(--c-orange-bg); --err-soft: var(--c-red-bg);
   --k-doc: var(--c-red); --k-audio: var(--c-purple); --k-video: var(--c-blue); --k-data: var(--c-green); --k-pack: var(--c-yellow);
   --on-img: rgba(0, 0, 0, .62);              /* labels and buttons that sit on a picture */
+  --on-img-fg: #ffffff;
+  --danger: #c9352f; --danger-2: #b02d28;    /* a button that stops or deletes: a fill white reads on, in both themes */
+  /* a toast is a dark pill in both themes, so what is on it never changes */
+  --toast-fg: #ffffff; --toast-dim: rgba(255, 255, 255, .65); --toast-line: rgba(255, 255, 255, .22); --toast-hover: rgba(255, 255, 255, .1);
 }
 :root.rail { --side-w: 64px; }
+/* the sheets' own sizes (Glass keeps the ones above) */
+:root:not([data-theme="glass"]) { --insp-w: 328px; --top-h: 48px; --bar-h: 56px; }
 :root[data-theme="light"] {
-  --bg: #ffffff;
-  --side: #f7f7f5;
-  --raised: #ffffff;
-  --inset: #f1f1ef;
-  --field: rgba(242, 241, 238, .6);
-  --line: rgba(55, 53, 47, .09);
-  --line-2: rgba(55, 53, 47, .16);
-  --text: #37352f;
-  --side-text: #5f5e5b;
-  --muted: #787774;
-  --faint: #85847f;
-  --accent-text: #0b6bcb;
-  --hover: rgba(55, 53, 47, .06);
-  --pressed: rgba(55, 53, 47, .1);
-  --scrim: rgba(15, 15, 15, .4);
-  --toast-bg: #32302c;
-  --shadow-float: rgba(15, 15, 15, .05) 0 0 0 1px, rgba(15, 15, 15, .1) 0 3px 6px, rgba(15, 15, 15, .2) 0 9px 24px;
-  --c-gray: #787774; --c-brown: #9f6b53; --c-orange: #d9730d; --c-yellow: #cb912f; --c-green: #448361;
-  --c-blue: #337ea9; --c-purple: #9065b0; --c-pink: #c14c8a; --c-red: #d44c47;
+  --canvas: #eceef1;                         /* the window, behind the sheets (and the window's own colour: CraftKit.pyw) */
+  --bg: #ffffff;                             /* the page sheet */
+  --side: #fafbfc;                           /* the sidebar sheet */
+  --card: #ffffff;
+  --raised: #ffffff;                         /* menus, dialogs */
+  --inset: #f0f1f3;                          /* tracks, segmented controls, the console */
+  --field: rgba(20, 22, 28, .035);           /* inputs, plain buttons, tiles */
+  --line: rgba(20, 22, 28, .09);
+  --line-2: rgba(20, 22, 28, .16);
+  --text: #1f2023;
+  --side-text: #4d4f55;
+  --muted: #63656b;
+  --faint: #6b6d73;
+  --track: #85878d;                          /* a switch that is off: 3:1 against every surface */
+  --accent-text: var(--accent-text-l);
+  --hover: rgba(20, 22, 28, .055);
+  --pressed: rgba(20, 22, 28, .1);
+  --scrim: rgba(15, 17, 20, .4);
+  --toast-bg: #26272b;
+  --shadow-float: rgba(15, 17, 20, .05) 0 0 0 1px, rgba(15, 17, 20, .1) 0 4px 10px, rgba(15, 17, 20, .18) 0 14px 32px;
+  --shadow-card: rgba(15, 17, 20, .04) 0 1px 2px;
+  --shadow-up: rgba(15, 17, 20, .08) 0 -12px 28px;                 /* the task log, opening upwards from the server bar */
+  --glow-accent: rgba(255, 255, 255, .18) 0 1px 0 inset, color-mix(in srgb, var(--accent) 50%, transparent) 0 6px 16px -8px;
+  --grad-card: none;                         /* a card's sheen (dark only) */
+  --tint: 9%;                                /* how much of an area's colour its glow carries */
+  --c-gray: #6f6e6b; --c-brown: #91614c; --c-orange: #a6580a; --c-yellow: #8c6420; --c-green: #3f795a;
+  --c-blue: #2f749b; --c-purple: #885aaa; --c-pink: #b94080; --c-red: #c9352f; --c-teal: #257878;
   --c-gray-bg: #f1f1ef; --c-brown-bg: #f4eeee; --c-orange-bg: #fbecdd; --c-yellow-bg: #fbf3db; --c-green-bg: #edf3ec;
-  --c-blue-bg: #e7f3f8; --c-purple-bg: #f4f0f7; --c-pink-bg: #f9eef3; --c-red-bg: #fdebec;
+  --c-blue-bg: #e7f3f8; --c-purple-bg: #f4f0f7; --c-pink-bg: #f9eef3; --c-red-bg: #fdebec; --c-teal-bg: #e3f3f1;
 }
 :root[data-theme="dark"] {
-  --bg: #191919;
-  --side: #202020;
-  --raised: #252525;
-  --inset: #2a2a2a;
-  --field: rgba(255, 255, 255, .055);
-  --line: rgba(255, 255, 255, .09);
-  --line-2: rgba(255, 255, 255, .16);
-  --text: #d4d4d4;
-  --side-text: #b4b4b4;
-  --muted: #9b9b9b;
-  --faint: #7f7f7f;
-  --accent-text: #5aa7f0;
+  --canvas: #060708;
+  --bg: #0e0f11;
+  --side: #0e0f11;
+  --card: #141518;
+  --raised: #1a1b1f;
+  --inset: #1d1e22;
+  --field: rgba(255, 255, 255, .045);
+  --line: rgba(255, 255, 255, .075);
+  --line-2: rgba(255, 255, 255, .14);
+  --text: #e7e8eb;
+  --side-text: #b3b5bb;
+  --muted: #9c9ea5;
+  --faint: #8a8c93;
+  --track: #71737a;
+  --accent-text: var(--accent-text-d);
   --hover: rgba(255, 255, 255, .055);
   --pressed: rgba(255, 255, 255, .1);
-  --scrim: rgba(0, 0, 0, .6);
-  --toast-bg: #373737;
-  --shadow-float: rgba(15, 15, 15, .1) 0 0 0 1px, rgba(15, 15, 15, .2) 0 3px 6px, rgba(15, 15, 15, .4) 0 9px 24px;
-  --c-gray: #9b9b9b; --c-brown: #ba856f; --c-orange: #d08a50; --c-yellow: #d4a857; --c-green: #5bab7d;
-  --c-blue: #6a9bdc; --c-purple: #a87bdc; --c-pink: #dc6aa4; --c-red: #e2635f;
+  --scrim: rgba(0, 0, 0, .66);
+  --toast-bg: #26272c;
+  --shadow-float: rgba(255, 255, 255, .07) 0 0 0 1px, rgba(0, 0, 0, .3) 0 4px 10px, rgba(0, 0, 0, .55) 0 16px 36px;
+  --shadow-card: rgba(255, 255, 255, .035) 0 1px 0 inset;
+  --shadow-up: rgba(0, 0, 0, .4) 0 -12px 28px;
+  --glow-accent: rgba(255, 255, 255, .16) 0 1px 0 inset, color-mix(in srgb, var(--accent-text) 55%, transparent) 0 6px 20px -8px;
+  --grad-card: linear-gradient(180deg, rgba(255, 255, 255, .028), rgba(255, 255, 255, 0) 64%);
+  --tint: 15%;
+  --c-gray: #9b9b9b; --c-brown: #c39683; --c-orange: #d49560; --c-yellow: #d4a857; --c-green: #64b084;
+  --c-blue: #6d9ddd; --c-purple: #b087df; --c-pink: #e079ad; --c-red: #e77c79; --c-teal: #56b6ae;
   --c-gray-bg: #2f2f2f; --c-brown-bg: #4a3228; --c-orange-bg: #4d3423; --c-yellow-bg: #4a3b22; --c-green-bg: #243d30;
-  --c-blue-bg: #1b3549; --c-purple-bg: #3a2c47; --c-pink-bg: #482a39; --c-red-bg: #4b2b29;
+  --c-blue-bg: #1b3549; --c-purple-bg: #3a2c47; --c-pink-bg: #482a39; --c-red-bg: #4b2b29; --c-teal-bg: #1c3b39;
+}
+/* What is made from an area's colour (--g, under "area colours") is worked out where that colour is known, not on
+   :root: the page sheet, a sidebar item and its sliding highlight, and anything carrying data-group. Without an
+   area it is the action green. Light and dark use these; Glass doesn't. */
+.main, .nav-item, .nav-pill, [data-group] {
+  --area: var(--g, var(--accent-text));
+  --area-soft: color-mix(in srgb, var(--area) 13%, transparent);       /* the open sidebar item, a tile under the pointer */
+  --area-line: color-mix(in srgb, var(--area) 30%, transparent);
+  --area-faint: color-mix(in srgb, var(--area) 5%, transparent);       /* inside a place files can be dropped */
+  --grad-area: radial-gradient(880px 340px at 16% -70px, color-mix(in srgb, var(--area) var(--tint, 0%), transparent), transparent 72%);
+  --grad-hero: radial-gradient(520px 260px at 100% 0, color-mix(in srgb, var(--area) calc(var(--tint, 0%) * 1.5), transparent), transparent 70%),
+               radial-gradient(420px 220px at 0 100%, color-mix(in srgb, var(--accent-text) var(--tint, 0%), transparent), transparent 70%);
 }
 /* Glass: frosted panes over a picture (ui/themes/glass.jpg). CraftKit's own theme, not one of ForgeKit's. Its surfaces
    are see-through, it has its own accent and corners, and the last tokens are used only by its rules at the end of
@@ -284,6 +330,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
 .crumb { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; }
 .crumb i { font-style: normal; color: var(--faint); }
 .crumb b { font-weight: 400; color: var(--text); overflow: hidden; text-overflow: ellipsis; }
+.crumb-icon { display: none; }                               /* the page's icon, which light and dark show once the page has scrolled */
 .tb-search {
   display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 6px 0 8px; flex: none;
   font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0;
@@ -1190,6 +1237,248 @@ kbd {
 .st-head { cursor: default; font-size: 12px; }
 .st-head:hover { background: none; }
 .st-head .pl-face { background: none; }
+
+/* ---------- theme: light and dark ---------- */
+/* How light and dark are drawn (ForgeKit/docs/design-system.md): the sidebar and the page are two rounded sheets on
+   the canvas, content sits in cards, the open page is a pill in its folder's colour, and that colour glows faintly
+   at the top of its pages. Everything above this section is the plain base both of them start from, and the look
+   Glass builds on; nothing here reaches Glass. The rules sit inside :where() so each weighs the same as the base
+   rule it replaces: a later rule of the same weight wins, and the base's more specific ones (states, the rail,
+   narrow windows) still apply unless they are named again here. */
+:where(:root:not([data-theme="glass"])) {
+  body { background: var(--canvas); }
+
+  /* the frame: two sheets on the canvas */
+  .app { gap: var(--gap); padding: var(--gap); background: var(--canvas); }
+  .sidebar { border: 1px solid var(--line); border-radius: var(--r-xl); box-shadow: var(--shadow-card); padding: 0 8px 8px; }
+  .main { background: var(--grad-area) no-repeat, var(--bg); border: 1px solid var(--line); border-radius: var(--r-xl); box-shadow: var(--shadow-card); }
+
+  /* sidebar */
+  .brand { height: calc(var(--top-h) + 6px); gap: 10px; padding: 0 2px 0 6px; }
+  .logo { width: 28px; height: 28px; border-radius: var(--r); background: var(--grad-accent); box-shadow: var(--glow-accent); }
+  .logo svg { width: 16px; height: 16px; }
+  .brand-name { font: 650 15px var(--font-display); letter-spacing: -.01em; }
+  .nav, .nav-sub > div { gap: 2px; }
+  .nav-group { margin-top: 16px; }
+  .nav-head { font-size: 11.5px; font-weight: 600; letter-spacing: .02em; padding: 0 10px; }
+  .nav-item { gap: 10px; font-size: 13.5px; height: 32px; padding: 0 10px; }
+  .nav-item:hover { color: var(--text); }
+  /* the open page: a pill in its folder's colour (the one sliding piece, or the item itself before it is placed) */
+  .nav-item::before, .nav-pill::before { content: none; }
+  .nav-item.active { background: var(--area-soft); box-shadow: inset 0 0 0 1px var(--area-line); }
+  .nav-item.active svg { color: var(--area); }
+  .nav-pill {
+    background: var(--area-soft); box-shadow: inset 0 0 0 1px var(--area-line);
+    transition: transform var(--t-3) var(--ease-out), height var(--t-3) var(--ease-out), opacity var(--t-2), background-color var(--t-3), box-shadow var(--t-3);
+  }
+  .nav.pill .nav-item.active { box-shadow: none; }
+  .rail-toggle { width: 26px; height: 26px; }
+
+  /* top bar */
+  .topbar { padding: 0 12px 0 20px; transition: box-shadow var(--t-1); }
+  .crumb { font-size: 13.5px; }
+  .crumb b { font-weight: 500; }
+  .crumb-icon { color: var(--area); }
+  .crumb-icon svg { display: block; }
+  /* the page has scrolled past its own header: a hairline under the top bar, and the page's icon beside its name */
+  .main.scrolled .topbar { box-shadow: 0 1px 0 var(--line); }
+  .main.scrolled .crumb-icon { display: block; }
+  .tb-search {
+    height: 30px; padding: 0 6px 0 12px; margin-right: 6px; background: var(--field); border: 1px solid var(--line);
+    border-radius: var(--r-pill); transition: background var(--t-0), border-color var(--t-0), color var(--t-0);
+  }
+  .tb-search:hover { background: var(--hover); border-color: var(--line-2); color: var(--text); }
+  .tb-search kbd { border-radius: var(--r-pill); padding: 1px 8px; }
+  .topbar .icon-btn { width: 30px; height: 30px; }
+  .menu-pop { padding: 5px; }
+  .menu-item { font-size: 13.5px; min-height: 30px; padding: 3px 9px; }
+
+  /* the page: its header has the icon beside the title */
+  .pages { padding: 8px 40px 24px; }
+  .page.active, .page.leaving { gap: 16px; }
+  .page-head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 1px; align-items: center; padding: 8px 0 18px; }
+  .page-head h1 { font-family: var(--font-display); font-size: 26px; font-weight: 650; }
+  .page-head p { grid-column: 2; }
+  .page-head:has(.page-icon:empty) { grid-template-columns: minmax(0, 1fr); }
+  .page-head:has(.page-icon:empty) p { grid-column: 1; }
+  .page-icon { border-radius: var(--r-l); margin-bottom: 0; grid-row: span 2; box-shadow: inset 0 0 0 1px var(--area-line); }
+  .page-icon svg { width: 22px; height: 22px; }
+  @media (max-height: 720px) {
+    .page-head { column-gap: 10px; padding: 0 0 14px; }
+    .page-icon { width: 30px; height: 30px; border-radius: var(--r); grid-row: auto; }
+    .page-icon svg { width: 16px; height: 16px; }
+    .page-head h1 { font-size: 20px; }
+  }
+  @media (max-width: 1000px) { .pages { padding: 8px 24px 24px; } }
+
+  /* cards: the work area and the options beside it are one each, the work area as tall as the page */
+  .split { gap: 16px; }
+  .split:has(> .options:not([hidden]))::before { display: none; }
+  .card, .split > .card.grow, .page.boxed {
+    background: var(--grad-card), var(--card); border: 1px solid var(--line); border-radius: var(--r-l); padding: 18px; box-shadow: var(--shadow-card);
+  }
+  .split > .card.grow { align-self: stretch; }
+  .options, .card.options {
+    background: var(--grad-card), var(--card); border: 1px solid var(--line); border-radius: var(--r-l); padding: 16px; box-shadow: var(--shadow-card);
+  }
+  /* a card inside a card steps down to a quiet panel */
+  .card .card, .page.boxed .card { background: var(--field); border-radius: var(--r); padding: 14px 16px; box-shadow: none; }
+  .card-head h2 { font: 600 15px var(--font-display); }
+  .options h2, .options .card-head h2 { font: 500 12px var(--font); }
+  .page.dropping .card.grow { outline-color: var(--area); outline-offset: 3px; border-radius: var(--r-l); }
+
+  /* buttons: one primary per view, in the accent with its glow */
+  .btn { background: var(--field); height: 32px; padding: 0 12px; transition: background var(--t-0), border-color var(--t-0), color var(--t-0), box-shadow var(--t-1), opacity var(--t-1), transform var(--t-1) var(--ease); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--grad-accent); font-weight: 600; box-shadow: var(--glow-accent); }
+  .btn.primary:hover, .btn.primary:active { background: var(--accent-2); }
+  .btn.ghost { background: none; }
+  .btn.ghost:hover { background: var(--hover); color: var(--text); }
+  .btn.sm { height: 26px; padding: 0 9px; border-radius: var(--r-s); }
+  .btn.lg { height: 36px; padding: 0 18px; }
+  .btn.danger:hover { background: var(--err-soft); }
+  .btn.danger-solid { background: var(--danger); color: var(--accent-fg); }
+  .btn.danger-solid:hover { background: var(--danger-2); opacity: 1; }
+  .searchbar .btn, .co-input .btn { height: 28px; }
+  .queue-chip { background: var(--accent-soft); }
+  .icon-btn { border-radius: var(--r-s); }
+  .icon-btn:hover { color: var(--text); }
+  .icon-btn.danger:hover { color: var(--err); }
+
+  /* fields */
+  input:focus, select:focus, textarea:focus { box-shadow: var(--focus); }
+  input::placeholder, textarea::placeholder { color: var(--muted); }      /* --faint is too light on a field in the dark theme */
+  .searchbar { height: 40px; border-radius: var(--r-l); }
+  .searchbar:focus-within, .co-input:focus-within { box-shadow: var(--focus); }
+  .co-input { height: 40px; border-radius: var(--r-l); }
+  .seg { padding: 3px; box-shadow: inset 0 0 0 1px var(--line); }
+  .seg.thumb::before { top: 3px; bottom: 3px; box-shadow: inset 0 0 0 1px var(--ring); }
+  .seg button.on { box-shadow: inset 0 0 0 1px var(--ring); }
+  .seg.thumb button.on, .seg.thumb button.on:hover { box-shadow: none; }
+  /* a switch: the checkbox itself sits unseen over its track, so Tab reaches it and Space flips it */
+  .toggle { position: relative; }
+  .toggle input { display: block; position: absolute; width: 34px; height: 20px; margin: 0; opacity: 0; cursor: pointer; }
+  .toggle input:focus-visible + i { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .toggle i { width: 34px; height: 20px; border-radius: 20px; background: var(--track); }
+  .toggle i::after { width: 16px; height: 16px; background: var(--accent-fg); }
+  .toggle input:checked + i { background: var(--grad-accent); box-shadow: var(--glow-accent); }
+  .toggle input:checked + i::after { transform: translateX(14px); }
+  .toggle:active input:not(:disabled) + i::after { width: 20px; }
+  .toggle:active input:checked:not(:disabled) + i::after { transform: translateX(10px); }
+  .note { border-radius: var(--r); }
+  kbd { box-shadow: inset 0 0 0 1px var(--line); }
+
+  /* an empty place: the page's icon in a tinted chip; a dashed border where files can be dropped */
+  .empty { padding: 56px 24px; }
+  .empty > svg {
+    box-sizing: content-box; width: 26px; height: 26px; padding: 15px; margin-bottom: 14px; border-radius: var(--r-l); stroke-width: 1.5;
+    background: var(--area-soft); color: var(--area); box-shadow: inset 0 0 0 1px var(--area-line);
+  }
+  .empty p { max-width: 380px; line-height: 1.55; }
+  .drop-empty { border: 1.5px dashed var(--area-line); border-radius: var(--r-l); background: var(--area-faint); }
+  .split > .card.grow > .drop-empty { min-height: 300px; display: grid; justify-items: center; align-content: center; }
+
+  /* rows, status pills, meters */
+  .file:hover { border-radius: var(--r-s); }
+  .up-ghead { padding: 4px 8px 8px; border-bottom-color: var(--line-2); }
+  .up-row { padding: 9px 8px; }
+  .ct-row { padding: 10px 8px; }
+  .up-ghead .gcount { border-radius: var(--r-pill); padding: 0 8px; line-height: 20px; }
+  .sv-row.sel { box-shadow: inset 0 0 0 1px var(--ring); border-radius: var(--r); border-bottom-color: transparent; }
+  .st-detail { padding: 12px 8px 16px 48px; }
+  .badge-s { gap: 5px; font-weight: 500; line-height: 20px; padding: 0 8px; border-radius: var(--r-pill); white-space: nowrap; }
+  .badge-s:is(.ok, .warn, .bad, .run):not(:has(svg))::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+  .info { border-radius: var(--r); }
+  .sh-health, .sh-tile { background: var(--grad-card), var(--card); border-radius: var(--r-l); box-shadow: var(--shadow-card); }
+  .sh-tile { padding: 14px 16px 12px; }
+  .card .sh-health, .options .sh-health { background: var(--field); border-radius: var(--r); box-shadow: none; }
+  .sh-big { font: 650 22px var(--font-display); }
+  .sh-meter { height: 6px; border-radius: var(--r-pill); }
+  .sh-meter > div { background: var(--accent-text); border-radius: var(--r-pill); }
+  .sh-meter.warn > div { background: var(--warn); }
+  .sh-meter.bad > div { background: var(--err); }
+  .spark .line { stroke: var(--accent-text); }
+  .pf-lag, .pf-players { border: 1px solid var(--line); margin-top: 0; }
+  .wz-styles { gap: 8px; }
+  .wz-style { background: var(--field); }
+  .wz-style:hover { background: var(--area-soft); border-color: var(--area-line); }
+  .console, .cf-editor { border-radius: var(--r-l); box-shadow: inset 0 0 0 1px var(--line); }
+  .console { padding: 12px 14px; }
+  .mp-frame { border-radius: var(--r-l); }
+  .cl-layout { max-width: none; }
+  .cf-layout { gap: 20px; }
+  .cf-file { padding: 5px 8px; }
+
+  /* the server bar: the foot of the page sheet, so it carries the sheet's lower corners */
+  .jobbar { padding: 0 14px 0 40px; border-radius: 0 0 calc(var(--r-xl) - 1px) calc(var(--r-xl) - 1px); }
+  .progress .bar { background: var(--accent-text); border-radius: var(--r-pill); }
+  .log { padding: 12px 40px; box-shadow: var(--shadow-up); }
+  .toasts { bottom: calc(var(--bar-h) + var(--gap) + 16px); }
+  .toast { color: var(--toast-fg); padding: 9px 9px 9px 16px; }
+  .toast .ts, .toast .icon-btn { color: var(--toast-dim); }
+  .toast .btn { background: none; color: var(--toast-fg); border-color: var(--toast-line); }
+  .toast .btn.primary { background: var(--accent); border-color: transparent; }
+  .toast .btn:hover, .toast .icon-btn:hover { background: var(--toast-hover); }
+
+  /* settings, Help, Connect, Automation: the list of sections beside one card per section */
+  .set-layout { grid-template-columns: 176px minmax(0, 720px); gap: 24px; }
+  .set-nav { gap: 2px; }
+  .set-nav button { border-radius: var(--r); }
+  .set-nav button.on { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; box-shadow: inset 0 0 0 1px var(--ring); }
+  .settings { gap: 16px; }
+  .settings .card { background: var(--grad-card), var(--card); border: 1px solid var(--line); border-radius: var(--r-l); padding: 18px 18px 6px; }
+  .settings .card > h2, .settings .card-head h2 { font: 600 16px var(--font-display); }
+  .settings .card h2, .settings .card .card-head { margin-bottom: 8px; }
+  .hp-search { margin-bottom: 0; }
+  .hp-group { font-size: 11.5px; font-weight: 600; letter-spacing: .02em; }
+  @media (max-width: 1000px) { .set-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+
+  /* floating things */
+  .modal { background: var(--grad-card), var(--raised); border-radius: var(--r-xl); padding: 22px; }
+  .modal h3 { font: 650 17px var(--font-display); }
+  .palette { width: min(620px, 92vw); background: var(--grad-card), var(--raised); border-radius: var(--r-xl); }
+  .pal-search { height: 54px; padding: 0 18px; }
+  .pal-row { padding: 8px 10px; border-radius: var(--r); }
+  .pal-row.sel { background: var(--accent-soft); }
+
+  /* Home: the greeting is a banner card, each folder a card of tiles, and the side column small cards */
+  .main[data-page="home"] .page-head {
+    padding: 26px 28px 24px; margin: 4px 0 16px; row-gap: 4px;
+    background: var(--grad-hero), var(--grad-card), var(--card); border: 1px solid var(--line); border-radius: var(--r-xl); box-shadow: var(--shadow-card);
+  }
+  .main[data-page="home"] .page-head h1 { font-size: 32px; }
+  @media (max-height: 720px) { .main[data-page="home"] .page-head { padding: 16px 20px 14px; } }
+  .home-grid { grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; margin-top: 0; }
+  @media (max-width: 1000px) { .home-grid { grid-template-columns: minmax(0, 1fr); } }
+  .home-tools, .home-side { gap: 16px; }
+  .home-folder { background: var(--grad-card), var(--card); border: 1px solid var(--line); border-radius: var(--r-l); padding: 16px; box-shadow: var(--shadow-card); }
+  .home-folder .home-folder-head { font: 600 15px var(--font-display); color: var(--text); gap: 10px; padding-bottom: 0; border-bottom: 0; margin-bottom: 12px; }
+  .home-folder-head svg {
+    display: block; box-sizing: content-box; width: 16px; height: 16px; padding: 6px; border-radius: var(--r);
+    background: var(--g-bg, var(--accent-soft)); color: var(--area);
+  }
+  .home-tiles { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+  .home-tile {
+    background: var(--field); border: 1px solid var(--line); padding: 10px; margin: 0;
+    transition: background var(--t-0), border-color var(--t-0), transform var(--t-1) var(--ease);
+  }
+  .home-tile:hover { background: var(--area-soft); border-color: var(--area-line); transform: translateY(-1px); }
+  .home-tile:active { transform: none; }
+  .home-tile:hover .ht-icon { transform: none; }
+  .ht-icon { width: 36px; height: 36px; }
+  .ht-icon svg { width: 18px; height: 18px; }
+  .home-side .card, #home-away .card { background: var(--grad-card), var(--card); border: 1px solid var(--line); border-radius: var(--r-l); padding: 16px; }
+  .home-side .card-head, #home-away .card-head { border-bottom: 0; padding-bottom: 0; margin-bottom: 8px; }
+  .home-side h2, #home-away h2 { font: 600 15px var(--font-display); color: var(--text); }
+  .hr-row { padding: 6px; margin: 0 -6px; border-radius: var(--r); }
+}
+/* The rail's own measurements on a sheet, and the Servers list's width without an inspector: named in full because
+   the base rules they replace are. */
+:root.rail:not([data-theme="glass"]) .brand { padding: 0 10px; }
+:root.rail:not([data-theme="glass"]) .nav-item { padding: 0 14.5px; height: 36px; }
+@media (min-width: 901px) {
+  :root:not(.no-insp):not([data-theme="glass"]) #page-servers .split:not(:has(> .options:not([hidden]))) > .grow { max-width: calc(100% - var(--insp-w) - 16px); }
+}
 
 /* ---------- theme: glass ---------- */
 /* Everything the Glass theme changes beyond its tokens. The sidebar and the main area become two floating panes of

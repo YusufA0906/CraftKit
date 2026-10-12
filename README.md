@@ -65,7 +65,11 @@ Mods & Plugins of the selected server, as a drop would. With **Keep running in t
 Appearance, off by default), closing the window hides it instead of quitting, server or not; the tray icon opens
 or quits it.
 
-**Themes** (Settings › Appearance): Light, Dark, Match Windows, and Glass. Glass is CraftKit's own, made from the
+**Themes** (Settings › Appearance): Light, Dark, Match Windows, and Glass. Light and Dark follow ForgeKit's design
+system (`../ForgeKit/docs/design-system.md`): the sidebar and the page are two rounded sheets on a canvas, content
+sits in cards, every action is one green, and each sidebar folder has a colour that marks its open page in the
+sidebar, its icons, and a faint glow at the top of its pages. Their rules are the "theme: light and dark" section of
+`ui/app.css`, which nothing in Glass reads. Glass is CraftKit's own, made from the
 designs in the owner's Minecraft Server Dashboard project: the sidebar and the main area are two frosted panes over a
 picture, the open page is an indigo pill, a running or crashed server glows green or red, and tiles lift towards the
 pointer. While Glass is on, a **Glass picture** row under the Theme row offers five pictures (in `ui/themes/`: Aurora
@@ -74,7 +78,7 @@ the choice is `backdrop` in `settings.json`. They are other people's artwork sav
 aren't ours to hand out with the app. To add one, put the file in `ui/themes/`, give it a `[data-backdrop]` rule in
 the Glass section of `ui/app.css` and add its name to `BACKDROPS` (`craftkit/webapp.py` and `ui/app.js`); without
 its file a picture shows as plain dark blue. The phone remote keeps following the phone's own light
-or dark setting. A theme is a token block and a section of rules in `ui/app.css`, a button in the Theme row, and an
+or dark setting, with its own copy of the light and dark colours. A theme is a token block and a section of rules in `ui/app.css`, a button in the Theme row, and an
 entry in `THEMES` (`craftkit/webapp.py` and `ui/app.js`) plus the window's starting colour in `CraftKit.pyw`, so the
 .exe needs a rebuild before a new theme can be saved.
 
@@ -203,6 +207,15 @@ Console (warning and error lines), Performance, Backups and Settings looked at s
 Ctrl+K list, a dialog, a toast and the sidebar as a rail; and Dark compared before and after, with none of Glass's
 rules reaching it. The other pages, Light side by side, menus, the preview drawer and narrow windows were not looked
 at in Glass.
+
+The light and dark design (sheets, cards, the green accent) was checked in the browser harness with a stand-in
+server: all pages opened in Dark, and Home, Servers, Console, Performance and Settings in Light; a server stopped,
+running and crashed; the guided setup, the Ctrl+K list, a dialog, a toast, the short-window header, and the rail
+(icons and the toggle measured in the middle of it, the highlight on its item). Glass was compared before and after
+with the old and the new stylesheet in one session, page by page, on every element's computed style: nothing but
+animations caught mid-way differed. Not looked at: windows under 1000 px wide in the new design, menus, the other
+pages in Light, the phone remote's new colours on a phone, and anything in the real window (its starting colour,
+the title bar beside the canvas).
 
 The Glass picture row was checked in the same harness: each of the five pictures picked, loaded behind the panes and
 saved to `settings.json`, the choice back after a reload, an unknown name refused, and the row hidden in Dark with no
