@@ -105,7 +105,8 @@ CraftKit.pyw        launcher (one instance, window, tray, clean shutdown)
 craftkit/           Python package
 ui/                 index.html, app.js, app.css, icon; help.js is the Help page's text; remote.html is the phone remote's page;
                     themes/ holds the Glass theme's pictures
-tools/make_icon.py  draws ui/icon.png and icon.ico
+tools/make_icon.py  draws ui/icon.png and icon.ico (the block of the sidebar logo; small sizes get their own, simpler drawing)
+icons/              the Desktop shortcut's copy of icon.ico, named after its contents so Windows shows a redrawn icon
 servers/            default home for servers CraftKit creates (changeable in Settings)
 runtimes/           Java runtimes CraftKit downloaded, one folder per major version
 cache/              version lists and temporary downloads; cache/jdk and cache/paper-api are what build_challenges.py compiles with

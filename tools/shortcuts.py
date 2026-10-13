@@ -24,6 +24,32 @@ def _desktop():
     return Path(out.stdout.strip())
 
 
+def _icon():
+    """A copy of ui/icon.ico named after its contents (icons/craftkit-1a2b3c4d.ico). Windows caches shortcut
+    icons by file path, so a redrawn icon at the same path keeps showing the old picture; a new name doesn't."""
+    import hashlib
+    import shutil
+
+    src = ROOT / "ui" / "icon.ico"
+    folder = ROOT / "icons"
+    folder.mkdir(exist_ok=True)
+    icon = folder / f"craftkit-{hashlib.md5(src.read_bytes()).hexdigest()[:8]}.ico"
+    for old in folder.glob("craftkit-*.ico"):
+        if old != icon:
+            old.unlink(missing_ok=True)
+    if not icon.exists():
+        shutil.copyfile(src, icon)
+    return icon
+
+
+def refresh_icons():
+    """Have Windows redraw its cached icons. ie4uinit ships with Windows and only rebuilds that cache."""
+    exe = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "ie4uinit.exe"
+    if exe.exists():
+        subprocess.run([str(exe), "-show"], check=False)
+        print("Refreshed the Windows icon cache.")
+
+
 def create(source=False):
     exe = ROOT / "dist" / NAME / f"{NAME}.exe"
     if source:
@@ -37,9 +63,10 @@ def create(source=False):
           "$s.TargetPath = $env:CK_TARGET; $s.Arguments = $env:CK_ARGS; $s.WorkingDirectory = $env:CK_DIR; "
           "$s.IconLocation = $env:CK_ICON + ',0'; $s.Description = 'CraftKit - run and manage Minecraft servers'; $s.Save()")
     env = {**os.environ, "CK_LNK": str(lnk), "CK_TARGET": str(target), "CK_ARGS": args, "CK_DIR": str(workdir),
-           "CK_ICON": str(ROOT / "ui" / "icon.ico")}
+           "CK_ICON": str(_icon())}
     subprocess.run(["powershell", "-NoProfile", "-Command", ps], env=env, check=True)
     print("Shortcut:", lnk, "->", target, args)
+    refresh_icons()
 
 
 def remove():

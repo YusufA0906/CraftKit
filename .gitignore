@@ -8,6 +8,9 @@
 /build/
 *.spec
 
+# The shortcut's copy of ui/icon.ico, made by tools/shortcuts.py
+/icons/
+
 # This machine's own data: servers, the server list, settings and secrets
 /servers/
 /servers.json
