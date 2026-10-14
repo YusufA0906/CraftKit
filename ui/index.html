@@ -7,6 +7,13 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
+<!-- the window's own title bar, shown when Windows' one is off (craftkit/titlebar.py): empty space drags the window -->
+<div class="winbar" id="winbar">
+  <button data-win="min" tabindex="-1" title="Minimise" aria-label="Minimise"><svg viewBox="0 0 10 10"><path d="M0 5h10"/></svg></button>
+  <button data-win="max" id="win-max" tabindex="-1" title="Maximise" aria-label="Maximise"><svg viewBox="0 0 10 10"><rect class="win-one" x=".5" y=".5" width="9" height="9" rx="1.5"/><path class="win-two" d="M2.5 2.5V2A1.5 1.5 0 0 1 4 .5h4A1.5 1.5 0 0 1 9.5 2v4A1.5 1.5 0 0 1 8 7.5h-.5M2 2.5h4A1.5 1.5 0 0 1 7.5 4v4A1.5 1.5 0 0 1 6 9.5H2A1.5 1.5 0 0 1 .5 8V4A1.5 1.5 0 0 1 2 2.5z"/></svg></button>
+  <button data-win="close" class="win-close" tabindex="-1" title="Close" aria-label="Close"><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0 0 10"/></svg></button>
+  <i class="win-edge" data-edge="top"></i><i class="win-edge" data-edge="top-left"></i><i class="win-edge" data-edge="top-right"></i>
+</div>
 <div class="app">
 
   <!-- ===== sidebar ===== -->

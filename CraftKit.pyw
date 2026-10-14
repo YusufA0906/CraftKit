@@ -40,7 +40,7 @@ def main():
                                                  "folder and run:\n    pip install -r requirements.txt")
         return
 
-    from craftkit import instance, paths
+    from craftkit import instance, paths, titlebar
     from craftkit.webapp import Api
 
     # dragged onto the icon, or typed after the name (made absolute here: the open copy has another working folder)
@@ -57,10 +57,22 @@ def main():
 
     api = Api()
     width, height, maximized = api.window_geometry()      # Settings > Window size
+    look = api.get_settings()
+    background = _window_background(look.get("theme", "system"))
     window = webview.create_window("CraftKit", str(paths.UI / "index.html"), js_api=api,
                                    width=width, height=height, maximized=maximized, min_size=(900, 640),
-                                   background_color=_window_background(api.get_settings().get("theme", "system")))
+                                   background_color=background)
     api._window = window
+    titlebar.install(window)                        # no Windows title bar: the page reaches the top edge and draws its own
+    # the window's edge (and the title bar, where Windows still draws it) starts in the page's colour too; the page
+    # asks again once it has drawn its theme
+    def shown():
+        if look.get("theme") == "glass":
+            api.window_tint("glass", look.get("backdrop", ""))
+        else:
+            api._tint(background)
+
+    window.events.shown += shown
     api._watch_window()
     window.events.loaded += api._bind_drop          # files dropped on the content pages, with their real paths
     try:

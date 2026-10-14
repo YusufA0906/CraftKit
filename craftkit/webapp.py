@@ -14,7 +14,7 @@ import time
 from pathlib import Path
 
 from . import (alerts, backups, browse, challenges, client, configs, content, crash, curseforge, ddns, engines, files, hangar, history, jarpatch, java, look, modrinth, nbtedit, net, packhost, packs, paths, players, portable, presets, props,
-               regions, remote, restapi, runner, servers, spiget, stats, telemetry, transfer, tuning, tunnels, upnp, webhooks, webmap, worlds)
+               regions, remote, restapi, runner, servers, spiget, stats, telemetry, titlebar, transfer, tuning, tunnels, upnp, webhooks, webmap, worlds)
 
 ROOT = paths.HOME                  # settings and the default servers folder live here
 SETTINGS = paths.SETTINGS
@@ -24,7 +24,9 @@ WINDOW_MODES = ("remember", *WINDOW_PRESETS, "maximized", "custom")
 MIN_WINDOW = (900, 640)
 THEMES = ("light", "dark", "glass", "system")       # the same list as THEMES in ui/app.js
 BACKDROPS = ("aurora", "mist", "cabin", "moonlight", "sunset")     # the Glass theme's pictures, as BACKDROPS in ui/app.js
-TASKBAR = 48                       # leave room for the Windows taskbar
+CANVAS = {"light": "#eceef1", "dark": "#060708"}     # --canvas in ui/app.css: the page colour the title bar takes
+GLASS_BACKDROP = "#1c2334"                           # --backdrop in ui/app.css: behind the Glass picture
+TASKBAR = 48                      # leave room for the Windows taskbar
 _JOIN = re.compile(r"\]: (\w{1,16}) joined the game")
 _LEFT = re.compile(r"\]: (\w{1,16}) left the game")
 _SPARK_LINK = re.compile(r"https://spark\.lucko\.me/\w+")
@@ -227,9 +229,11 @@ class Api:
 
         def maximized():
             state["max"] = True
+            self._emit(type="window", maximized=True)        # the page's own title bar shows the other button
 
         def restored():
             state["max"] = False
+            self._emit(type="window", maximized=False)
 
         def closing():
             s = self._load()
@@ -244,6 +248,94 @@ class Api:
         ev.maximized += maximized
         ev.restored += restored
         ev.closing += closing
+
+    # ---------- title bar ----------
+
+    def window_tint(self, theme, backdrop=""):
+        """Colour the window's edge like the page inside it (the page calls this with the theme it drew: light, dark
+        or glass). Where Windows still draws the title bar (craftkit/titlebar.py couldn't take it off), that too."""
+        if theme == "glass":
+            color = self._picture_top(backdrop if backdrop in BACKDROPS else BACKDROPS[0])
+        else:
+            color = CANVAS.get(theme)
+        return {"applied": bool(color) and self._tint(color, bare=theme == "glass" and titlebar.own(self._window))}
+
+    def window_chrome(self):
+        """Whether the page draws the title bar itself (craftkit/titlebar.py), and how the window stands."""
+        own = bool(self._window) and titlebar.own(self._window)
+        return {"own": own, "maximized": own and titlebar.maximized(self._window)}
+
+    def window_button(self, which):
+        """The page's own minimise, maximise and close buttons. Closing goes the usual way: with a server running,
+        or Keep running in the tray on, the window hides instead."""
+        if not self._window:
+            return {"done": False}
+        try:
+            if which == "min":
+                self._window.minimize()
+            elif which == "max":
+                self._window.restore() if titlebar.maximized(self._window) else self._window.maximize()
+            elif which == "close":
+                threading.Thread(target=self._window.destroy, daemon=True).start()     # not while this call waits
+            else:
+                return {"done": False}
+        except Exception as e:
+            return {"done": False, "error": _short(e)}
+        return {"done": True}
+
+    def window_edge(self, edge):
+        """Resize by the top edge or a top corner (the pointer went down on the page's strip there)."""
+        return {"done": bool(self._window) and titlebar.resize_from(self._window, edge)}
+
+    def _picture_top(self, backdrop):
+        """The colour along the top edge of a Glass picture, as the window shows it (centred, filling the window)."""
+        try:
+            from PIL import Image
+
+            name = "glass" if backdrop == "aurora" else backdrop
+            with Image.open(paths.UI / "themes" / f"{name}.jpg") as im:
+                im = im.convert("RGB")
+                w, h = im.size
+                ww, wh = self._window_now() or (w, h)
+                scale = max(ww / w, wh / h)              # background-size: cover
+                see_w, see_h = min(w, ww / scale), min(h, wh / scale)
+                left, top = int((w - see_w) / 2), int((h - see_h) / 2)
+                strip = im.crop((left, top, max(left + 1, int(left + see_w)), min(h, top + max(2, h // 100))))
+                r, g, b = strip.resize((1, 1), Image.BOX).getpixel((0, 0))
+            return f"#{r:02x}{g:02x}{b:02x}"
+        except Exception:
+            return GLASS_BACKDROP
+
+    def _tint(self, color, bare=False):
+        """Give the title bar, its text and the window's edge one colour (Windows 11; older ones keep their own).
+        `bare` leaves the edge line out, for a page that is a picture up to the edge."""
+        if not self._window or not re.fullmatch(r"#[0-9a-fA-F]{6}", color or ""):
+            return False
+        try:
+            import ctypes
+
+            try:
+                hwnd = self._window.native.Handle.ToInt64()
+            except Exception:                   # no handle to read: look the window up by its title
+                hwnd = ctypes.windll.user32.FindWindowW(None, "CraftKit")
+            if not hwnd:
+                return False
+            r, g, b = (int(color[i:i + 2], 16) for i in (1, 3, 5))
+            dark = (r * 299 + g * 587 + b * 114) / 1000 < 140
+            text = (0xE7, 0xE8, 0xEB) if dark else (0x1F, 0x20, 0x23)
+
+            def put(attribute, value):
+                value = ctypes.c_uint(value)
+                return ctypes.windll.dwmapi.DwmSetWindowAttribute(ctypes.c_void_p(hwnd), attribute, ctypes.byref(value),
+                                                                  ctypes.sizeof(value))
+
+            ref = lambda rgb: rgb[0] | rgb[1] << 8 | rgb[2] << 16        # COLORREF is 0x00BBGGRR
+            put(20, int(dark))                                            # DWMWA_USE_IMMERSIVE_DARK_MODE: light buttons
+            put(34, 0xFFFFFFFE if bare else ref((r, g, b)))               # DWMWA_BORDER_COLOR (or DWMWA_COLOR_NONE)
+            put(36, ref(text))                                            # DWMWA_TEXT_COLOR
+            return put(35, ref((r, g, b))) == 0                           # DWMWA_CAPTION_COLOR
+        except Exception:
+            return False
 
     # ---------- folders ----------
 

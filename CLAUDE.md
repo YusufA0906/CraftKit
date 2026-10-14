@@ -29,6 +29,11 @@ one `Api` class, and a single-page UI in `ui/` (`index.html`, `app.js`, `app.css
   window's starting colour in `CraftKit.pyw`. Glass also has a section of rules at the end of `app.css` and its
   picture in `ui/themes/`; it blurs through `::before` layers, because `backdrop-filter` on a pane would make it the
   frame for the `position: fixed` things inside it.
+- **The title bar** is the page's (`.winbar`): `craftkit/titlebar.py` takes Windows' one off by answering
+  `WM_NCCALCSIZE` from a window procedure of its own (Python runs for every message the window gets: keep it short,
+  never raise), and holds the window's size on restore, where WinForms would add the missing caption back. The page
+  only draws its strip when `Api.window_chrome` says so. Anything `position: fixed` at the top right sits under the
+  three buttons: start it below `var(--win-h)`.
 - **Three layers in `app.css`**: the rules up to "theme: light and dark" are the plain base, and what Glass builds
   on. That section draws Light and Dark (ForgeKit's design system: sheets, cards, green accent, area glow) inside
   `:where(:root:not([data-theme="glass"]))`, so each rule weighs the same as the base rule it replaces. A change to

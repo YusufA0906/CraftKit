@@ -382,6 +382,12 @@ function applyTheme(choice) {
   markSeg("set-theme", choice);
   $("#set-backdrop-row").hidden = choice !== "glass";
   remember("theme", choice);                             // init() paints with it before the settings arrive
+  tintWindow();
+}
+// The title bar takes the colour of the page under it. Asked quietly: a program built before this just keeps its own.
+function tintWindow() {
+  const root = document.documentElement.dataset;
+  pyReady.then(() => window.pywebview.api.window_tint?.(root.theme, root.backdrop || "")).catch(() => { });
 }
 // The Glass theme's picture: the name picks a --picture rule in app.css, for the page and for its own button.
 const BACKDROPS = { aurora: "Aurora", mist: "Mist", cabin: "Cabin", moonlight: "Moonlight", sunset: "Sunset" };   // the same names as BACKDROPS in craftkit/webapp.py
@@ -393,6 +399,7 @@ function applyBackdrop(name) {
   $$("#set-backdrop button").forEach(b => { b.classList.toggle("on", b.dataset.backdrop === name); b.setAttribute("aria-pressed", b.dataset.backdrop === name); });
   $("#set-backdrop-note").textContent = `The picture behind the panes: ${BACKDROPS[name]}.`;
   remember("backdrop", name);
+  tintWindow();
 }
 $("#set-backdrop").addEventListener("click", e => {
   const name = e.target.closest("button")?.dataset.backdrop;
@@ -415,6 +422,30 @@ function setTheme(choice) {
   fadeTheme(choice);
   api("set_settings", { theme: choice });
 }
+
+/* ---------- the window's own title bar ---------- */
+// Shown when the program took Windows' title bar off (craftkit/titlebar.py). Asked quietly, like tintWindow().
+function applyChrome(st) {
+  const root = document.documentElement.dataset;
+  if (st?.own) root.chrome = "own"; else delete root.chrome;
+  winMax(!!st?.maximized);
+}
+function winMax(on) {
+  if (on) document.documentElement.dataset.max = ""; else delete document.documentElement.dataset.max;
+  const label = on ? "Restore" : "Maximise";
+  $("#win-max").title = label; $("#win-max").setAttribute("aria-label", label);
+}
+function askChrome() {
+  pyReady.then(() => window.pywebview.api.window_chrome?.()).then(applyChrome).catch(() => applyChrome(null));
+}
+$("#winbar").addEventListener("click", e => {
+  const which = e.target.closest("[data-win]")?.dataset.win;
+  if (which) api("window_button", which);
+});
+$("#winbar").addEventListener("mousedown", e => {
+  const edge = e.target.dataset?.edge;
+  if (edge && e.button === 0) { e.preventDefault(); api("window_edge", edge); }
+});
 
 /* ---------- bottom bar, toasts ---------- */
 const statusEl = $("#status"), statusMsg = $("#status-msg"), bar = $("#bar");          // the status line itself is drawn by updateBar()
@@ -512,6 +543,7 @@ setInterval(() => { if (Date.now() - lastPoll > 6000) { polling = false; pollLoo
 function handleEvent(e) {
   if (e.type === "console") return coAppend(e.lines);
   if (e.type === "state") return onState(e);
+  if (e.type === "window") return winMax(e.maximized);
   if (e.type === "task") return onTask(e);
   if (e.type === "pregen") return wdPregen(e);
   if (e.type === "lag") { LG.data = e; lgRender(); return toast("The profile is ready", "", "ok", { label: "Open", fn: () => api("open_url", e.link) }, 10000); }
@@ -3106,6 +3138,7 @@ $("#help-btn").addEventListener("click", () => helpFor(S.page));
 /* ---------- start ---------- */
 (async function init() {
   applyTheme(recall("theme") || "system"); applyBackdrop(recall("backdrop"));
+  askChrome();
   S.settings = await api("get_settings");
   applyTheme(S.settings.theme); applyBackdrop(S.settings.backdrop);
   await refreshServers();

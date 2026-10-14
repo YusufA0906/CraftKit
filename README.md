@@ -82,6 +82,17 @@ or dark setting, with its own copy of the light and dark colours. A theme is a t
 entry in `THEMES` (`craftkit/webapp.py` and `ui/app.js`) plus the window's starting colour in `CraftKit.pyw`, so the
 .exe needs a rebuild before a new theme can be saved.
 
+**The title bar** is the page's own. `craftkit/titlebar.py` takes Windows' title bar off the window (the frame
+stays: shadow, resizing by the edges, snapping by dragging or Win+arrows), so the page and the Glass picture reach
+the top edge, and the page draws a see-through strip there (`.winbar` in `ui/index.html`) with Minimise, Maximise
+and Close. Empty space in the strip moves the window, double-click maximises it and right-click opens the window
+menu (WebView2 does that for anything marked `app-region: drag`). The frame's top edge is gone with the title bar,
+so thin pieces at the top of the strip start a resize through `Api.window_edge`. Close goes the usual way (the tray
+rules above). Hovering Maximise doesn't offer Windows 11's snap layouts; Win+Z does. If the title bar can't be
+taken off (an old WebView2), Windows' own stays and the page draws no strip (`Api.window_chrome`). The window's edge
+line takes the page's colour through `Api.window_tint` (`CANVAS` in `craftkit/webapp.py`, the same values as
+`--canvas`; no line in Glass), and so does Windows' title bar where it is still there (Windows 11 only).
+
 Motion: a page arrives in pieces (its header, then each section, rising in one after another), the sidebar's
 highlight slides to the open page, dialogs and the Ctrl+K list fade in and out, panels that open in place (the new-server form,
 the crash card) grow and shrink, segmented controls slide, toasts glide into place, the status dot of a live server
@@ -376,6 +387,11 @@ Not tested, because they need things only the owner has or can do:
 - playit.gg and ngrok tunnels (they need accounts). playit's output format is a best guess.
 - CurseForge search, installs and modpacks (they need an API key).
 - The tray icon, file drag-and-drop and folder pickers (they need the real window, not the browser harness).
+- The page's own title bar in the owner's window and in the built .exe. Tested in a real window on scratch
+  settings: the page reaching the top edge in Glass, Dark and Light, and in Glass and Dark moving the window by the strip, resizing by the top
+  edge, Maximise and Restore (back to the same size, several times), minimising and back, and Close. Not tested:
+  a second screen with another scaling, starting maximized, Close hiding to the tray, the strip over an open
+  dialog or the preview drawer, and the fallback to Windows' title bar.
 - The Glass theme in the real window: the window's starting colour, whether the blur stays smooth in WebView2 on a
   long list, and the theme being saved by a rebuilt .exe.
 - From outside the app, with the real window: a second launch bringing the window to the front (also out of the
