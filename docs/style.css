@@ -179,7 +179,7 @@ h1 {
 .chip:hover { background: color-mix(in srgb, #fff 13%, transparent); }
 .chip .px { width: 18px; height: 18px; }
 
-.stage { position: relative; max-width: 1080px; margin: 70px auto 0; padding: 0 0 0; }
+.stage { position: relative; width: min(1256px, 100%); margin: 70px auto 0; }
 .glow {
   position: absolute; inset: 8% 4% -10%;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--emerald) 55%, transparent), transparent);
@@ -191,7 +191,12 @@ h1 {
   box-shadow: 0 0 0 1px var(--night-line), 0 40px 80px -30px #000;
 }
 .window img { border-radius: 14px 14px 0 0; }
-.window.big { border-radius: var(--r-lg); padding: 8px; margin-top: 46px; }
+/* 1240-px screenshots + 8 px frame each side: shown 1:1, wider than the text column, centred over it */
+.window.big {
+  --w: min(1256px, 100vw - 40px);
+  border-radius: var(--r-lg); padding: 8px; width: var(--w);
+  margin: 46px 0 0 calc((100% - var(--w)) / 2);
+}
 .window.big img { border-radius: 14px; }
 
 /* floating cards around the hero screenshot */

@@ -9,7 +9,7 @@
 <style>
   :root {
     /* the same tokens as ui/app.css (this page is served on its own, so they are copied here) */
-    --accent: #0d8558; --accent-fg: #fff; --danger: #c9352f; --ok: #3f795a; --ok-soft: #edf3ec; --warn: #a6580a; --err: #c9352f; --err-soft: #fdebec;
+    --accent: #0d8558; --accent-fg: #fff; --logo-bg: #10261f; --logo-hi: #45e6a5; --logo-lo: #17aa7e; --danger: #c9352f; --ok: #3f795a; --ok-soft: #edf3ec; --warn: #a6580a; --err: #c9352f; --err-soft: #fdebec;
     --bg: #eceef1; --card: #fff; --inset: #f0f1f3; --text: #1f2023; --muted: #63656b; --line: #e3e4e7;
     --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; --mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
   }
@@ -22,8 +22,9 @@
     padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); -webkit-text-size-adjust: 100%; }
   main { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
   header { display: flex; align-items: center; gap: 10px; padding: 4px 2px; }
-  .logo { width: 32px; height: 32px; border-radius: 9px; background: var(--accent); display: grid; place-items: center; flex: none; }
-  .logo svg { width: 18px; height: 18px; fill: var(--accent-fg); }
+  .logo { width: 32px; height: 32px; border-radius: 9px; background: var(--logo-bg); display: grid; place-items: center; flex: none; }
+  .logo svg { width: 22px; height: 22px; }
+  .logo .hi { fill: var(--logo-hi); } .logo .lo { fill: var(--logo-lo); }
   h1 { font-size: 19px; margin: 0; font-weight: 650; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   h2 { font-size: 13px; margin: 0 0 8px; font-weight: 600; color: var(--muted); }
   .muted { color: var(--muted); font-size: 13px; }
@@ -57,7 +58,7 @@
 </head>
 <body>
 <main>
-  <header><div class="logo"><svg viewBox="0 0 24 24"><path d="M12 3 19.8 7.5 12 12 4.2 7.5z"/><path opacity=".8" d="M4.2 7.5 12 12v9L4.2 16.5z"/><path opacity=".55" d="M12 12l7.8-4.5v9L12 21z"/></svg></div><h1 id="name">CraftKit</h1></header>
+  <header><div class="logo"><svg viewBox="-11 -11 22 22"><path class="hi" d="M0-10 8.66-5 4.3-2.4 0-4.6-4-2.3-4 2.3-8.66 5-8.66-5z"/><path class="lo" d="M-8.66 5-4 2.3 0 4.6 4.3 2.4 8.66 5 0 10z"/><path class="hi" d="M1.25 0 4.64-1.95 8 0 4.64 1.95z"/></svg></div><h1 id="name">CraftKit</h1></header>
 
   <section class="card" id="login" hidden>
     <h2>Access code</h2>

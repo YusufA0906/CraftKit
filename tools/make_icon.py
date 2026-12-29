@@ -1,4 +1,8 @@
-"""Draw CraftKit's icon (ui/icon.ico + ui/icon.png): an emerald rounded square with a solid block, lit from above.
+"""Draw CraftKit's icon (ui/icon.ico + ui/icon.png): the "Cutaway" mark, a block seen from a corner with a C cut
+out of it, in two greens on a deep green rounded square.
+
+The same mark is the sidebar logo (.logo in ui/index.html and ui/remote.html) and the site's logo (docs/img/), drawn
+there as SVG from the paths in MARK_SVG; keep them in step with the polygons below.
 
 Run from the CraftKit folder:  python tools/make_icon.py
 """
@@ -8,18 +12,21 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 S = 1024                                    # draw big, then shrink for crisp small sizes
-BACK = (20, 156, 106), (9, 104, 68)          # the app's accent, a touch lighter at the top and deeper at the foot
-# the block of the sidebar logo (.logo in ui/index.html and ui/remote.html, drawn larger there), on a 24 x 24
-# grid: top, left, right
-MID = (12, 12)
-FACES = [
-    ([(12, 5), (18.06, 8.5), MID, (5.94, 8.5)], (255, 255, 255)),
-    ([(5.94, 8.5), MID, (12, 19), (5.94, 15.5)], (196, 233, 216)),
-    ([MID, (18.06, 8.5), (18.06, 15.5), (12, 19)], (132, 207, 174)),
-]
-SEAMS = [(5.94, 8.5), (18.06, 8.5), (12, 19)]   # the three edges that meet in the middle
+BACK = (22, 52, 46), (13, 31, 28)            # the tile: a touch lighter at the top
+HI, LO = (69, 230, 165), (23, 170, 126)     # the lit faces and the face underneath
+
+# The mark on a grid where the block's corners are 10 from its middle (an upright hexagon, 8.66 wide each way).
+LIGHT = [(0, -10), (8.66, -5), (4.3, -2.4), (0, -4.6), (-4, -2.3), (-4, 2.3), (-8.66, 5), (-8.66, -5)]
+DARK = [(-8.66, 5), (-4, 2.3), (0, 4.6), (4.3, 2.4), (8.66, 5), (0, 10)]
+GEM = [(1.25, 0), (4.64, -1.95), (8, 0), (4.64, 1.95)]
+SHAPES = [(LIGHT, HI), (DARK, LO), (GEM, HI)]
+MARK_SVG = ('<svg viewBox="-11 -11 22 22">'
+            '<path class="hi" d="M0-10 8.66-5 4.3-2.4 0-4.6-4-2.3-4 2.3-8.66 5-8.66-5z"/>'
+            '<path class="lo" d="M-8.66 5-4 2.3 0 4.6 4.3 2.4 8.66 5 0 10z"/>'
+            '<path class="hi" d="M1.25 0 4.64-1.95 8 0 4.64 1.95z"/></svg>')
+
 SIZES = [16, 24, 32, 48, 64, 128, 256]
-SMALL = 32                                  # up to this size the block is drawn larger, without hairline or seams
+SMALL = 32                                  # up to this size the mark fills more of the tile and the edge is left out
 
 
 def gradient(top, bottom):
@@ -29,11 +36,11 @@ def gradient(top, bottom):
     return g.resize((S, S), Image.BICUBIC)
 
 
-def draw(scale=1.0, detail=True):
-    """The icon at S x S. `scale` is the block's size against the 24 grid filling the square; `detail` adds the
-    lit edge and the seams between the faces, which only blur the small sizes."""
+def draw(fill=0.64, detail=True):
+    """The icon at S x S. `fill` is the mark's height against the tile's; `detail` adds a faint lit edge, which only
+    blurs the small sizes."""
     def at(p):
-        return tuple(round((0.5 + (v - 12) / 24 * scale) * S) for v in p)
+        return tuple(S / 2 + v / 20 * fill * S for v in p)
 
     plate = Image.new("L", (S, S), 0)
     box = (0, 0, S - 1, S - 1)
@@ -42,24 +49,20 @@ def draw(scale=1.0, detail=True):
     icon = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     icon.paste(gradient(*BACK), (0, 0), plate)
 
-    if detail:                              # a faint lit edge
+    if detail:
         edge = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-        ImageDraw.Draw(edge).rounded_rectangle(box, radius=radius, outline=(255, 255, 255, 30), width=S // 128)
+        ImageDraw.Draw(edge).rounded_rectangle(box, radius=radius, outline=(255, 255, 255, 26), width=S // 128)
         icon = Image.alpha_composite(icon, edge)
 
-    for points, colour in FACES:
+    for points, colour in SHAPES:
         face = Image.new("L", (S, S), 0)
-        d = ImageDraw.Draw(face)
-        d.polygon([at(p) for p in points], fill=255)
-        if detail:                          # the tile shows through between the faces
-            for end in SEAMS:
-                d.line([at(MID), at(end)], fill=0, width=S // 64)
+        ImageDraw.Draw(face).polygon([at(p) for p in points], fill=255)
         icon.paste(Image.new("RGB", (S, S), colour), (0, 0), face)
     return icon
 
 
 def main():
-    big, small = draw(), draw(scale=1.16, detail=False)
+    big, small = draw(), draw(fill=0.78, detail=False)
     frames = [(small if n <= SMALL else big).resize((n, n), Image.LANCZOS) for n in SIZES]
     out = ROOT / "ui"
     frames[-1].save(out / "icon.png")

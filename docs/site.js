@@ -423,6 +423,20 @@ function tour() {
   pick(0);
 }
 
+/* ---------- keep screenshots on whole pixels: a centred frame can land on x.5, which blurs their text ---------- */
+function snapShots() {
+  document.querySelectorAll(".window img").forEach(img => {
+    img.style.translate = "";
+    const r = img.getBoundingClientRect();
+    const fix = v => (Math.round(v * devicePixelRatio) - v * devicePixelRatio) / devicePixelRatio;
+    const dx = fix(r.left), dy = fix(r.top);
+    if (Math.abs(dx) > .01 || Math.abs(dy) > .01) img.style.translate = `${dx}px ${dy}px`;
+  });
+}
+addEventListener("load", snapShots);
+document.addEventListener("transitionend", e => { if (e.target.querySelector?.(".window img") || e.target.matches?.(".window")) snapShots(); });
+addEventListener("resize", () => requestAnimationFrame(snapShots));
+
 drawIcons(document);
 drawSky();
 tour();

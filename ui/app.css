@@ -36,6 +36,8 @@
   --accent-2: #0a7049;                       /* the primary button under the pointer, and the foot of its gradient */
   --accent-text-l: #0a6b47; --accent-text-d: #45cf93;
   --accent-fg: #ffffff;
+  /* the logo (the app icon's mark, tools/make_icon.py): its own colours, the same in every theme */
+  --logo-bg: #10261f; --logo-hi: #45e6a5; --logo-lo: #17aa7e;
   --accent-soft: color-mix(in srgb, var(--accent-text) 15%, transparent);   /* a tint comes from a mix, not a number */
   --ring: color-mix(in srgb, var(--accent-text) 36%, transparent);
   --focus: 0 0 0 3px var(--ring);            /* the ring round a field that has focus */
@@ -257,9 +259,11 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
 .brand-text { flex: 1; min-width: 0; overflow: hidden; }
 .logo {
   width: 22px; height: 22px; border-radius: var(--r-s); display: grid; place-items: center; flex: none; overflow: hidden;
-  background: var(--accent); color: var(--accent-fg); transition: width var(--t-2) var(--ease), opacity var(--t-2) var(--ease);
+  background: var(--logo-bg); transition: width var(--t-2) var(--ease), opacity var(--t-2) var(--ease);
 }
-.logo svg { width: 14px; height: 14px; }
+.logo svg { width: 16px; height: 16px; }
+.logo .hi { fill: var(--logo-hi); }
+.logo .lo { fill: var(--logo-lo); }
 .brand-name { font-weight: 600; font-size: 14px; white-space: nowrap; }
 .brand-sub { display: none; }
 .nav { display: flex; flex-direction: column; gap: 1px; flex: 1; min-height: 0; overflow: hidden auto; padding-top: 2px; position: relative; isolation: isolate; }
@@ -1417,8 +1421,8 @@ kbd {
 
   /* sidebar */
   .brand { height: calc(var(--top-h) + 6px); gap: 10px; padding: 0 2px 0 6px; }
-  .logo { width: 28px; height: 28px; border-radius: var(--r); background: var(--grad-accent); box-shadow: var(--glow-accent); }
-  .logo svg { width: 16px; height: 16px; }
+  .logo { width: 28px; height: 28px; border-radius: var(--r); background: var(--logo-bg); box-shadow: var(--glow-accent); }
+  .logo svg { width: 20px; height: 20px; }
   .brand-name { font: 650 15px var(--font-display); letter-spacing: -.01em; }
   .nav, .nav-sub > div { gap: 2px; }
   .nav-group { margin-top: 16px; }
@@ -1670,8 +1674,7 @@ kbd {
   .nav-item.active svg { color: var(--g, var(--muted)); }
   .nav-item.active, .nav-pill { background: var(--pressed); box-shadow: none; }
   .nav-head { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); }
-  .logo { background: var(--text); box-shadow: none; }
-  .logo svg { color: var(--bg); }
+  .logo { box-shadow: none; }
   .brand-name { font-size: 14px; }
   .brand-sub { display: none; }
 
