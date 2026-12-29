@@ -7,7 +7,8 @@ one `Api` class, and a single-page UI in `ui/` (`index.html`, `app.js`, `app.css
 ## Read first
 | For | Read |
 |---|---|
-| What each page does, folder layout, command lines, what is untested | `README.md` |
+| What the app does (for people on GitHub) | `README.md` |
+| Folder layout, what CraftKit adds to a server folder, command lines | `DEVELOPING.md` |
 | The UI's components and design tokens | `../ForgeKit/.claude/skills/forgekit-new-tool/references/architecture.md` (sections 4 and 5 apply here too) |
 
 ## How the app is put together
@@ -28,12 +29,22 @@ one `Api` class, and a single-page UI in `ui/` (`index.html`, `app.js`, `app.css
   no fallback), a button in the Theme row, the name in `THEMES` (`craftkit/webapp.py` and `ui/app.js`) and the
   window's starting colour in `CraftKit.pyw`. Glass also has a section of rules at the end of `app.css` and its
   picture in `ui/themes/`; it blurs through `::before` layers, because `backdrop-filter` on a pane would make it the
-  frame for the `position: fixed` things inside it.
+  frame for the `position: fixed` things inside it. A Glass picture is a file in `ui/themes/`, a `[data-backdrop]`
+  rule in the Glass section and its name in `BACKDROPS` (`webapp.py` and `app.js`); the choice is `backdrop` in
+  `settings.json`. The pictures are other people's artwork saved for the owner's own use, not ours to hand out.
+  The phone remote has its own copy of the light and dark colours.
 - **The title bar** is the page's (`.winbar`): `craftkit/titlebar.py` takes Windows' one off by answering
   `WM_NCCALCSIZE` from a window procedure of its own (Python runs for every message the window gets: keep it short,
   never raise), and holds the window's size on restore, where WinForms would add the missing caption back. The page
-  only draws its strip when `Api.window_chrome` says so. Anything `position: fixed` at the top right sits under the
+  only draws its strip when `Api.window_chrome` says so. Thin pieces at the top of the strip resize through
+  `Api.window_edge`; the window's edge line takes the page's colour through `Api.window_tint` (`CANVAS` in
+  `webapp.py`, the same values as `--canvas`). Anything `position: fixed` at the top right sits under the
   three buttons: start it below `var(--win-h)`.
+- **Motion**: timings are the `--t-*`, `--t-out`, `--t-page` and `--rise` tokens in `app.css`; motion made in code
+  uses the constants under "fades" at the top of `app.js`: keep the two in step. One observer fades anything shown
+  or hidden through its `hidden` attribute, so new pages get it free. Lists filled through `paint()` / `setHtml()`
+  animate row changes, telling rows apart by their `data-` attributes (over 80 rows are simply written). Windows'
+  "Animation effects" switch turns it all off.
 - **Three layers in `app.css`**: the rules up to "theme: light and dark" are the plain base, and what Glass builds
   on. That section draws Light and Dark (ForgeKit's design system: sheets, cards, green accent, area glow) inside
   `:where(:root:not([data-theme="glass"]))`, so each rule weighs the same as the base rule it replaces. A change to
@@ -67,6 +78,9 @@ one `Api` class, and a single-page UI in `ui/` (`index.html`, `app.js`, `app.css
   `content.check` asks that site for a newer version. `content_search` with source `all` asks every site at once.
 - **Modpacks** (`packs.py`): `plan()` reads a pack without touching anything, `install()` and `update()` place files
   and write `craftkit-pack.json` in the server folder (kept there, not in the server record, so copies keep it).
+  An update compares three versions of each file (on disk, old pack, new pack): a file still as the old pack shipped
+  is replaced or removed; one changed on disk is kept (listed if the new pack changed it too); one the owner removed
+  stays removed unless the new pack changed it; a switched-off mod stays off.
 - **Challenges** (`challenges.py`, `jarpatch.py`): a library of challenge plugins in `challenges/` beside the app (the
   owner's own jars, no source code), listed with `CATALOGUE` texts keyed by the name in `plugin.yml`. On a server a
   challenge is its jar in `plugins/`. `jarpatch.FIXES` holds the exact changes that make the old ones load on a new
@@ -108,7 +122,8 @@ one `Api` class, and a single-page UI in `ui/` (`index.html`, `app.js`, `app.css
 - **Single player** (`craftkit/client.py`) changes the Minecraft Launcher's `launcher_profiles.json`. Test it only on
   a scratch launcher folder with a hand-made profiles file, never on the owner's `.minecraft`. It adds its own
   `craftkit-` entries, restores every other entry to what it was before the loader's installer ran, backs the file up
-  first, and refuses while the launcher is open.
+  first (`craftkit-backups/` in that folder, newest 20 kept), and refuses while the launcher is open (it rewrites the
+  file when it closes). The launcher folder is `client_launcher_dir` in `settings.json`.
 - Don't open router ports, start tunnels, call the outside reachability test, or update a real DuckDNS name while
   testing: they change the owner's router or contact outside services. They run on the owner's click only. In the
   harness, point `ddns.URL` at a local listener and replace `upnp.discover` / `open_port` / `close_port`.
@@ -143,5 +158,6 @@ one `Api` class, and a single-page UI in `ui/` (`index.html`, `app.js`, `app.css
   only). Switch mobs off first, and give each run fresh ground: leftovers from one test change the next.
 - The Bash tool halves doubled backslashes and can choke on long quoted heredocs: write patch scripts to the
   scratchpad with the Write tool and run them, rather than piping Python with regexes or Windows paths through Bash.
-- When a page or setting is added or changed, update `README.md`, including its tested / not tested list, and the
-  page's section in `ui/help.js` (row names are the labels the page shows).
+- When a page or setting is added or changed, update the page's section in `ui/help.js` (row names are the labels
+  the page shows), and `README.md`'s feature list if what the page does changed. Say what was and wasn't tested
+  in your reply; there is no test log file.

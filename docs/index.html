@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CraftKit: your Minecraft server in one window</title>
+<meta name="description" content="CraftKit is a free Windows app that creates, runs and shares Minecraft: Java Edition servers. Mods, backups, players and port forwarding, without a terminal.">
+<meta property="og:title" content="CraftKit: your Minecraft server in one window">
+<meta property="og:description" content="Create, run and share a Minecraft: Java Edition server without a terminal.">
+<meta property="og:image" content="img/home.webp">
+<meta name="theme-color" content="#050816">
+<link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a class="brand" href="#top"><img src="img/icon.png" alt="" width="28" height="28"><span>CraftKit</span></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#tour">Tour</a>
+      <a href="#sources">Mods</a>
+      <a href="#challenges">Challenges</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn-gh" href="https://github.com/YusufA0906/CraftKit" data-tip="Star CraftKit on GitHub" data-tip-at="below">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      <span>GitHub</span>
+    </a>
+  </div>
+  <div class="xp" aria-hidden="true"><div class="xp-fill" id="xp-fill"></div><span class="xp-level pixel" id="xp-level">0</span></div>
+</header>
+
+<main>
+
+<!-- ============ HERO (night sky) ============ -->
+<section class="hero night" id="top">
+  <div class="sky" id="sky" aria-hidden="true"><div class="moon"></div></div>
+
+  <h1 class="reveal">Your Minecraft server, one window with
+    <span class="h-logo"><img src="img/icon.png" alt="" width="64" height="64"><span class="pixel">CraftKit</span></span>
+  </h1>
+  <p class="lede reveal">Create, run and share a Minecraft: Java Edition server without touching a terminal. Mods, backups, players and port forwarding are all a click away.</p>
+
+  <div class="cta reveal">
+    <a class="btn btn-primary" href="https://github.com/YusufA0906/CraftKit/releases/latest">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 2.2 6.5 1.3v6.2H0zM7.3 1.2 16 0v7.5H7.3zM0 8.3h6.5v6.3L0 13.7zM7.3 8.3H16V16l-8.7-1.2z"/></svg>
+      Download for Windows
+    </a>
+    <a class="btn btn-ghost" href="#tour">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>
+      Take the tour
+    </a>
+  </div>
+  <p class="ver pixel reveal"><span data-tip="Free and open source">CRAFTKIT V1.0</span> <i>|</i> <span data-tip="Java is downloaded for you, the right version for each server">WINDOWS 10+ 64-BIT</span></p>
+
+  <div class="works reveal">
+    <span class="works-lbl pixel">RUNS</span>
+    <span class="chip" data-tip="The official server from Mojang"><i class="px" data-px="grass"></i>Vanilla</span>
+    <span class="chip" data-tip="Fast server with plugins, and the challenge games"><i class="px" data-px="paper"></i>Paper</span>
+    <span class="chip" data-tip="Light mod loader, mods from Modrinth and CurseForge"><i class="px" data-px="fabric"></i>Fabric</span>
+    <span class="chip" data-tip="Installed by Forge's own installer"><i class="px" data-px="anvil"></i>Forge</span>
+    <span class="chip" data-tip="Installed by NeoForge's own installer"><i class="px" data-px="fox"></i>NeoForge</span>
+  </div>
+
+  <div class="stage reveal">
+    <div class="glow" aria-hidden="true"></div>
+    <figure class="window">
+      <img src="img/home.webp" width="1240" height="840" alt="CraftKit's Home page: the running server in the sidebar, every page grouped by area, join options and backups on the right.">
+    </figure>
+
+    <div class="float f1" aria-hidden="true">
+      <div class="f-tile"><i class="px px-lg" data-px="grass"></i><b class="f-badge pixel">3/20</b></div>
+      <span class="f-path">.../Survival_with_friends</span>
+    </div>
+    <div class="float f2" aria-hidden="true">
+      <span class="f-lbl pixel">TPS</span>
+      <b class="f-big">20.0</b>
+      <span class="f-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    </div>
+    <div class="float f3" aria-hidden="true">
+      <span class="f-heads"><i class="px" data-px="head"></i><i class="px" data-px="head2"></i><i class="px" data-px="head3"></i></span>
+      <span><b>3 players</b> online</span>
+    </div>
+    <div class="float f4" aria-hidden="true">
+      <i class="px" data-px="chest"></i>
+      <span><b>Backup done</b><small>worlds zipped · 41 MB</small></span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURES (day) ============ -->
+<section class="day" id="features">
+  <div class="wrap">
+    <div class="cluster reveal" aria-hidden="true"><i class="px" data-px="terminal"></i><i class="px" data-px="grass"></i><i class="px" data-px="compass"></i></div>
+    <h2 class="reveal">Pick a version, watch it build the server</h2>
+    <p class="sub reveal">Java, the server jar, memory and <code>server.properties</code> are set up for you. It just works.</p>
+
+    <figure class="window big reveal">
+      <img src="img/setup.webp" width="1240" height="840" loading="lazy" alt="The guided setup: pick a play style and how many people will play.">
+    </figure>
+
+    <div class="grid3">
+      <article class="card reveal">
+        <header><span class="ic"><i class="px" data-px="grass"></i></span><h3>Guided setup</h3></header>
+        <p>Pick a play style and how many will play. Vanilla, Paper, Fabric, Forge or NeoForge, any version the engine supports.</p>
+        <div class="crop" style="--img:url(img/setup.webp);--pos:40% 30%"></div>
+      </article>
+      <article class="card reveal">
+        <header><span class="ic"><i class="px" data-px="terminal"></i></span><h3>Live console</h3></header>
+        <p>Coloured output with filters for errors, chat and joins, and a command box with history. After a crash it says what went wrong.</p>
+        <div class="crop" style="--img:url(img/console.webp);--pos:45% 35%"></div>
+      </article>
+      <article class="card reveal">
+        <header><span class="ic"><i class="px" data-px="compass"></i></span><h3>Friends can join</h3></header>
+        <p>Addresses to share, one-click port forwarding, a reachability test, playit.gg and ngrok tunnels, and a DuckDNS name that keeps up.</p>
+        <div class="crop" style="--img:url(img/connect.webp);--pos:40% 25%"></div>
+      </article>
+      <article class="card reveal">
+        <header><span class="ic"><i class="px" data-px="chest"></i></span><h3>Backups you can trust</h3></header>
+        <p>Zip the worlds now or on a schedule. CraftKit backs up before anything risky, and deletes go to the Recycle Bin.</p>
+        <div class="crop" style="--img:url(img/backups.webp);--pos:55% 45%"></div>
+      </article>
+      <article class="card reveal">
+        <header><span class="ic"><i class="px" data-px="head"></i></span><h3>Players</h3></header>
+        <p>Whitelist, operators, bans and kicks. Stats, chat history, and an editor for an offline player's inventory.</p>
+        <div class="crop" style="--img:url(img/players.webp);--pos:45% 25%"></div>
+      </article>
+      <article class="card reveal">
+        <header><span class="ic"><i class="px" data-px="clock"></i></span><h3>Performance</h3><span class="tag pixel">SPARK</span></header>
+        <p>TPS, tick time, memory and players on small graphs. Find lag with a one-minute profile and chunk counts.</p>
+        <div class="crop" style="--img:url(img/performance.webp);--pos:45% 25%"></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TOUR (day) ============ -->
+<section class="day day-alt" id="tour">
+  <div class="wrap">
+    <div class="cluster reveal" aria-hidden="true"><i class="px" data-px="map"></i><i class="px" data-px="emerald"></i><i class="px" data-px="chest"></i></div>
+    <h2 class="reveal">Every part of a server, one sidebar away</h2>
+    <p class="sub reveal">Over twenty pages, grouped by area. Here are a few of them.</p>
+
+    <div class="tabs reveal" role="tablist" id="tour-tabs"></div>
+    <figure class="window big reveal tour-frame">
+      <img id="tour-img" src="img/home.webp" width="1240" height="840" loading="lazy" alt="">
+    </figure>
+    <p class="tour-cap reveal" id="tour-cap" aria-live="polite"></p>
+  </div>
+</section>
+
+<!-- ============ SOURCES (day) ============ -->
+<section class="day" id="sources">
+  <div class="wrap">
+    <div class="cluster reveal" aria-hidden="true"><i class="px" data-px="book"></i><i class="px" data-px="emerald"></i><i class="px" data-px="crate"></i></div>
+    <h2 class="reveal">Mods and plugins from four sites,<br>searched at once</h2>
+    <p class="sub reveal">Read the details, install with dependencies, and see updates waiting in the sidebar.</p>
+
+    <figure class="window big reveal">
+      <img src="img/mods-browse.webp" width="1240" height="840" loading="lazy" alt="Mods &amp; Plugins: searching every site at once, with an Install button on each result.">
+    </figure>
+
+    <div class="grid4">
+      <article class="card src reveal">
+        <header><span class="mono-tile pixel t-modrinth">M</span><h3>Modrinth</h3></header>
+        <p>Mods, plugins and <code>.mrpack</code> modpacks. Files are recognised by their hash, so updates are found.</p>
+      </article>
+      <article class="card src reveal">
+        <header><span class="mono-tile pixel t-curse">C</span><h3>CurseForge</h3></header>
+        <p>With your own free API key. Its <code>.zip</code> modpacks turn into a server too.</p>
+      </article>
+      <article class="card src reveal">
+        <header><span class="mono-tile pixel t-spigot">S</span><h3>SpigotMC</h3></header>
+        <p>Plugins for Paper servers. CraftKit remembers where each came from to check for updates.</p>
+      </article>
+      <article class="card src reveal">
+        <header><span class="mono-tile pixel t-hangar">H</span><h3>Hangar</h3></header>
+        <p>PaperMC's own plugin site, searched alongside the others.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CHALLENGES (night) ============ -->
+<section class="night band" id="challenges">
+  <div class="wrap">
+    <div class="cluster reveal" aria-hidden="true"><i class="px" data-px="heart"></i><i class="px" data-px="lava"></i><i class="px" data-px="die"></i></div>
+    <h2 class="reveal">Challenges, built in</h2>
+    <p class="sub reveal">Four party games written for CraftKit. Switch one on for a Paper server with a single toggle.</p>
+
+    <div class="grid2">
+      <article class="ch reveal">
+        <header><span class="ic"><i class="px" data-px="heart"></i></span><h3>Shared health</h3></header>
+        <p>Everyone shares one health and hunger bar: what hurts, heals or feeds one player does the same to all, and one death kills everyone.</p>
+        <code class="cmd">/sharedhealth start · /sharedhealth stop</code>
+      </article>
+      <article class="ch reveal">
+        <header><span class="ic"><i class="px" data-px="slots"></i></span><h3>Inventory shuffle</h3></header>
+        <p>Every few minutes each player's whole inventory, armour included, goes to another player. Alone, your slots are scrambled instead.</p>
+        <code class="cmd">/invshuffle start [seconds] · /invshuffle now</code>
+      </article>
+      <article class="ch reveal">
+        <header><span class="ic"><i class="px" data-px="lava"></i></span><h3>Rising lava</h3></header>
+        <p>Lava rises one layer at a time from the bottom of the world, around every player. Whoever dies watches the rest; the last one alive wins.</p>
+        <code class="cmd">/risinglava start [seconds per layer]</code>
+      </article>
+      <article class="ch reveal">
+        <header><span class="ic"><i class="px" data-px="die"></i></span><h3>Rule roulette</h3></header>
+        <p>Every few minutes a new rule is drawn: no jumping, don't touch grass, keep moving and more. Breaking it costs two hearts.</p>
+        <code class="cmd">/roulette start [minutes] · /roulette skip</code>
+      </article>
+    </div>
+
+    <div class="pill-note reveal">
+      <i class="px" data-px="crate"></i>
+      <span>Got other challenge plugins? Add your own jars from a folder and switch them per server too.</span>
+      <a class="btn btn-small" href="https://github.com/YusufA0906/CraftKit#readme">Read more</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ (night) ============ -->
+<section class="night band faq-band" id="faq">
+  <div class="wrap narrow">
+    <div class="cluster reveal" aria-hidden="true"><i class="px" data-px="book"></i><i class="px" data-px="compass"></i><i class="px" data-px="map"></i></div>
+    <h2 class="reveal">Questions</h2>
+
+    <div class="faq">
+      <details class="reveal" open>
+        <summary>Is CraftKit free?</summary>
+        <p>Yes. It's free and open source, and the code is on <a href="https://github.com/YusufA0906/CraftKit">GitHub</a>.</p>
+      </details>
+      <details class="reveal">
+        <summary>Do I need to install Java?</summary>
+        <p>No. CraftKit reads which Java each Minecraft version needs and downloads it (Eclipse Temurin) for that server.</p>
+      </details>
+      <details class="reveal">
+        <summary>Which servers can it run?</summary>
+        <p>Vanilla, Paper, Fabric, Forge and NeoForge, on any Minecraft version the engine supports. You can also import a server folder you already have, a zip, or a Modrinth or CurseForge modpack.</p>
+      </details>
+      <details class="reveal">
+        <summary>How do friends outside my home join?</summary>
+        <p>The Connect page says whether they can, and the one next step if not: port forwarding through your router (UPnP), a test from outside, a playit.gg or ngrok tunnel, or a DuckDNS name that follows your home's changing address. Nothing is opened until you click.</p>
+      </details>
+      <details class="reveal">
+        <summary>Can it break my worlds?</summary>
+        <p>CraftKit backs up the worlds before anything that can lose data, such as switching engine, restoring or editing player data. Deleted files go to the Recycle Bin, and config files are copied before every save.</p>
+      </details>
+      <details class="reveal">
+        <summary>Can I run it from my phone?</summary>
+        <p>Yes. Switch on the phone remote and open its page on your home Wi-Fi with an access code: start, stop, players and the console.</p>
+      </details>
+      <details class="reveal">
+        <summary>Does it work on Mac or Linux?</summary>
+        <p>Not yet. CraftKit needs Windows 10 or 11, 64-bit.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FINAL CTA (night) ============ -->
+<section class="night band final">
+  <div class="wrap">
+    <div class="cluster reveal" aria-hidden="true"><i class="px" data-px="chest"></i><img src="img/icon.png" alt="" width="56" height="56"><i class="px" data-px="grass"></i></div>
+    <h2 class="reveal">Get started with CraftKit</h2>
+    <p class="sub reveal">Your Minecraft server, one window. Free for Windows 10 and 11.</p>
+    <div class="cta reveal">
+      <a class="btn btn-primary" href="https://github.com/YusufA0906/CraftKit/releases/latest">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 2.2 6.5 1.3v6.2H0zM7.3 1.2 16 0v7.5H7.3zM0 8.3h6.5v6.3L0 13.7zM7.3 8.3H16V16l-8.7-1.2z"/></svg>
+        Download for Windows
+      </a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <a class="brand" href="#top"><img src="img/icon.png" alt="" width="28" height="28"><span>CraftKit</span></a>
+      <p>Run and manage Minecraft: Java Edition servers from one window.</p>
+    </div>
+    <div class="foot-col">
+      <h4 class="pixel">PROJECT</h4>
+      <a href="https://github.com/YusufA0906/CraftKit">GitHub</a>
+      <a href="https://github.com/YusufA0906/CraftKit/releases">Releases</a>
+      <a href="https://github.com/YusufA0906/CraftKit/issues">Report a problem</a>
+    </div>
+    <div class="foot-col">
+      <h4 class="pixel">PAGE</h4>
+      <a href="#features">Features</a>
+      <a href="#tour">Tour</a>
+      <a href="#challenges">Challenges</a>
+      <a href="#faq">FAQ</a>
+    </div>
+  </div>
+  <p class="wrap legal">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+</footer>
+
+<div class="tip pixel" id="tip" role="tooltip" hidden></div>
+<script src="site.js"></script>
+</body>
+</html>
