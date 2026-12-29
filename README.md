@@ -34,7 +34,7 @@ says that a rebuild is needed.
 | Server | Servers | Create a server (Vanilla, Paper, Fabric, Forge, NeoForge; any Minecraft version the engine supports) by hand or through the guided setup (pick a play style and how many will play; it sets memory and `server.properties`, can add a few well-known plugins to a Paper server, and opens by itself on the first run; New server brings it back, in place of the list, with Cancel beside the heading), or import a folder or an exported zip (the Import menu). Switch engine or version, update to a newer build, set memory, restart after a crash; Java flags under Advanced. The More menu beside Selected server: open folder, duplicate, save as a template, export as a zip, remove from list. |
 | | Console | Live output with coloured levels, filter chips, a line filter (regex), and a command box with history. After a crash, a card says what went wrong. |
 | | Files | Three views. Config files: the server's, plugins' and mods' config files, with syntax colours and a check before every save. All files: the whole server folder, one folder at a time, to open text files, rename, delete (Recycle Bin) and make files and folders. Disk use: what each world, the backups, the logs and the rest take, and the free space on the drive. |
-| | Properties | `server.properties` with friendly controls, (Basics and Who can join first; a setting changed while the server runs is marked After restart), plus the raw file, the server-list icon and message, and a resource pack: pick a zip and CraftKit serves it while the server runs and fills in the link and checksum. |
+| | Properties | `server.properties` with friendly controls, (Basics and Who can join first; a setting changed while the server runs is marked After restart, and a bar at the foot counts them, with Review changes and Restart server; a section list on the left with Find a setting), plus the raw file, the server-list icon and message, and a resource pack: pick a zip and CraftKit serves it while the server runs and fills in the link and checksum. |
 | Network | Connect | A summary of whether friends outside the home can join (kept apart from whether the server runs) with one next step, addresses to join with (Copy only on one that can work), UPnP port forwarding, an outside reachability test, playit.gg and ngrok tunnels, and a stable address (a DuckDNS name kept pointing at the home's changing public address). |
 | Content | Mods & Plugins | What is installed and whether it fits the server (the check names how many installed files it covered, and sits with the Installed list only; a search result that doesn't list this Minecraft version shows Untested on … and Review… instead of Install); search every site at once or one at a time (Modrinth, CurseForge with a key, and on a Paper server SpigotMC and Hangar), a details view before installing, installs with dependencies; updates one by one or all at once, with the number waiting shown in the sidebar; drop files in; install from a link. |
 | | Modpacks | Turn a Modrinth `.mrpack` or CurseForge `.zip` pack into a new server, and update that server to a newer version of its pack later (worlds backed up first, your own changes kept). |
@@ -55,9 +55,9 @@ says that a rebuild is needed.
 
 Settings also holds Transfer app settings: export CraftKit's own settings and server list as one zip (keys and tokens only when asked), and import one.
 
-Home shows every page as a tile and, for the selected server, Start or Console, its join options (home network address, and whether friends outside can join) and its world backups (the last one, Back up now). With no server it offers New server and Import. In the sidebar, Settings and Help stay at the foot; the list above them scrolls and fades out when there is more below.
+Home is a dashboard of the selected server: its state, players online, uptime, tick speed and memory; Needs attention (a crash, alerts, missing, old or unscheduled backups, updates, friends outside unable to join), each with a link to the page that deals with it; recent joins, leaves and chat from the logs; its join options and world backups (the last one, Back up now). At the foot, the pages opened most on this PC, with All pages for the rest. Grey placeholders stand in while the numbers load. Start and Stop are only in the server bar. With no server it offers New server and Import. In the sidebar, Settings and Help stay at the foot; the list above them scrolls and fades out when there is more below.
 
-Light and Dark are laid out like a SaaS dashboard (Dark is true black): one flat sheet, the selected server at the top of the sidebar with a menu to switch servers from any page, the server bar (Start / Stop, the state, a task's progress) under it, grey icons, and a compact page header with the page's main buttons on the right. Glass keeps the server bar at the foot of the page. With players online, Stop asks first and names them. One server runs at a time. Closing the
+Light and Dark are laid out like a SaaS dashboard (Dark is charcoal): one flat sheet, the selected server at the top of the sidebar with a menu to switch servers from any page, the server bar (Start / Stop, the state, a task's progress) under it, icons in each area's colour on neutral surfaces, and a compact page header with the page's main buttons on the right. Glass keeps the server bar at the foot of the page. With players online, Stop asks first and names them. One server runs at a time. Closing the
 window while a server runs hides CraftKit in the system tray; Quit from the tray saves the world and stops the server.
 
 **From outside the app**: only one CraftKit runs at a time, so starting it again brings the open window to the
@@ -412,6 +412,17 @@ Not tested, because they need things only the owner has or can do:
 - The SaaS layout for Light and Dark (server switcher, server bar in the sidebar, page-header buttons): checked in the
   harness at 1240 × 840, including switching theme while a page is open (the bar and buttons move back for Glass).
   Not tested: the real window, the icon rail at narrow widths beyond a look, and a task's progress line in the sidebar.
+- Home as a dashboard, charcoal Dark: checked in the harness at 1240 × 840 in Light and Dark with the stand-in
+  server running (players, uptime, tick speed and memory tiles; Needs attention with no backups; Recent activity
+  before the logs were read; Jump to). Not tested: the crash and alert rows, the updates rows, Recent activity with
+  real log events, and the narrow layout below 1180 px beyond the rules. The later pass (Overview title, View players,
+  one backup row, aligned columns, Frequently used and All pages, larger type and 34 px controls) was checked the same
+  way in Light and Dark; the loading placeholders only in passing (the harness answers quickly).
+- Properties' pending bar, section list and Find a setting: checked in the harness in Light, Dark and Glass with the
+  stand-in server (changes counted, a setting changed and changed back not counted, Review changes with old and new
+  values and the players named, Restart server stopping and starting it again, the bar clearing, search folding
+  sections away). The pending list lives in the page: it is forgotten when CraftKit closes. Not tested: a Raw file
+  save while running (the diff that marks its changes), and a real server's restart.
 - Tuning presets under real load: they are well-known settings, but their effect here was not measured.
 - The pickers for the icon, export, zip import and the offsite folder (they need the real window).
 - F1 in the real window (WebView2 may keep the key for itself; the top-bar button does the same thing).

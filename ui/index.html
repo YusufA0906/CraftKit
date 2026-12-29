@@ -160,13 +160,16 @@
 
       <!-- Home -->
       <section class="page active" id="page-home">
+        <!-- the selected server first; the pages as a small set of shortcuts at the foot -->
         <div class="home-grid">
-          <div class="home-tools" id="home-tools"></div>
-          <aside class="home-side">
-            <div class="card">
-              <div class="card-head"><h2>Server</h2></div>
-              <div id="home-server"></div>
+          <div class="hd-main">
+            <div class="card hd-overview" id="hd-overview"></div>
+            <div class="hd-pair" id="hd-pair" hidden>
+              <div class="card"><div class="card-head"><h2>Needs attention</h2></div><div id="hd-warn"></div></div>
+              <div class="card"><div class="card-head"><h2>Recent activity</h2><button class="btn ghost sm" data-go="history">History</button></div><div id="hd-activity"></div></div>
             </div>
+          </div>
+          <aside class="home-side">
             <div class="card" id="home-join-card" hidden>
               <div class="card-head"><h2>Join options</h2><button class="btn ghost sm" data-go="connect">Connect</button></div>
               <div id="home-join"></div>
@@ -176,6 +179,10 @@
               <div id="home-bk"></div>
             </div>
           </aside>
+        </div>
+        <div class="hd-links">
+          <div class="hd-links-top"><h2 class="hd-links-head">Jump to</h2><button class="btn ghost sm" id="hd-all">All pages</button></div>
+          <div class="hd-link-grid" id="home-tools"></div>
         </div>
       </section>
 
@@ -319,10 +326,17 @@
       <!-- Properties -->
       <section class="page" id="page-props">
         <div class="split">
-          <div class="card grow">
-            <div class="card-head"><h2 id="pr-head">Settings</h2>
-              <div class="seg" data-name="pr-view"><button data-v="friendly">Settings</button><button data-v="raw">Raw file</button></div></div>
-            <div class="note" id="pr-note"></div>
+          <div class="card grow pr-card">
+            <div class="card-head pr-top"><h2 id="pr-head">Settings</h2>
+              <div class="seg" data-name="pr-view" data-head><button data-v="friendly">Settings</button><button data-v="raw">Raw file</button></div></div>
+            <div class="pr-note" id="pr-note" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span id="pr-note-text"></span></div>
+            <div class="pr-body" id="pr-body">
+            <nav class="pr-nav" aria-label="Sections">
+              <input type="text" id="pr-find" placeholder="Find a setting" spellcheck="false" autocomplete="off">
+              <div class="pr-nav-list" id="pr-nav-list"></div>
+            </nav>
+            <div class="pr-main">
+            <p class="muted pr-none" id="pr-none" hidden>No setting matches that.</p>
             <div class="settings pr-list" id="pr-list"></div>
             <div class="settings pr-list" id="pr-look" hidden>
               <div class="card"><h2>In the server list</h2>
@@ -373,6 +387,14 @@
                   </div>
                 </div>
               </div>
+            </div>
+            </div>
+            </div>
+            <!-- changes saved while the server runs, until its next start -->
+            <div class="pr-pend" id="pr-pend" hidden role="status">
+              <span class="pr-pend-dot"></span>
+              <span class="grow"><b id="pr-pend-count"></b><small class="muted">Restart the server to apply them.</small></span>
+              <button class="btn ghost sm" id="pr-review">Review changes</button><button class="btn primary sm" id="pr-restart">Restart server</button>
             </div>
             <div id="pr-raw-box" hidden>
               <textarea id="pr-raw" class="pr-raw" spellcheck="false"></textarea>

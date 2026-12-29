@@ -173,6 +173,7 @@ function go(page, keep = false) {
   const at = old && { top: old.offsetTop - pages.scrollTop, left: old.offsetLeft, width: old.offsetWidth, height: old.offsetHeight };
   S.page = page;
   remember("page", page);
+  if (fresh && page !== "home") hdVisit(page);
   $$(".page.leaving").forEach(pageGone);
   $$(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.page === page));
   navShowActive(page);
@@ -833,43 +834,76 @@ document.addEventListener("keydown", e => {
 });
 
 /* ================= Home ================= */
+// A dashboard of the selected server: how it is doing, what needs a look, what happened lately, how friends join and
+// the last backup. The pages follow as small shortcuts (the sidebar has them all too). Start and Stop live only in the
+// server bar, so Home never has a second one.
+const HOME = { id: null, at: 0, net: null, bk: null, tel: null, telAt: 0, act: null, upd: null };
 function renderHome() {
   const hr = new Date().getHours();
-  if (S.page === "home") {                              // the page header carries the greeting
-    $("#page-title").textContent = hr < 5 ? "Working late?" : hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
-    $("#page-sub").innerHTML = "Pick a page to get started. Press <kbd>Ctrl</kbd><kbd>K</kbd> to jump anywhere, or <kbd>F1</kbd> for help.";
+  const c = running() ? S.servers.find(s => s.id === S.status.id) : cur();
+  if (S.page === "home") {                              // a plain title; the greeting is the line under it
+    $("#page-title").textContent = "Overview";
+    $("#page-sub").innerHTML = `${hr < 5 ? "Working late" : hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening"}. ${c ? `Here is how ${esc(c.name)} is doing.` : "Let's set up a server."} <kbd>Ctrl</kbd><kbd>K</kbd> jumps anywhere.`;
   }
-  // page tiles, straight from the sidebar folders (so new pages show up here by themselves)
-  setHtml($("#home-tools"), $$(".nav-group:not([hidden])").map(g => `<div class="home-folder" data-group="${g.dataset.group}">
-      <div class="home-folder-head">${$(".nav-head svg", g).outerHTML}<span>${$(".nav-head span", g).innerHTML}</span></div>
-      <div class="home-tiles">${$$(".nav-item:not([hidden])", g).map(b => `<button class="home-tile" data-page="${b.dataset.page}">
-        <span class="ht-icon">${$("svg", b).outerHTML}</span><span class="ht-text"><b>${$("span", b).innerHTML}</b>
-        <small class="muted">${esc(PAGES[b.dataset.page]?.sub || "")}</small></span></button>`).join("")}</div></div>`).join(""));
-  const c = running() ? S.servers.find(s => s.id === S.status.id) : cur(), live = running() && S.status.id === c?.id;
-  const n = S.status.players.length;
-  setHtml($("#home-server"), !c ? `<p class="muted home-none">No server yet. Make one in a few steps, or bring in one you already have.</p>
-      <div class="row gap-s home-acts"><button class="btn primary sm" data-do="new">New server</button><button class="btn sm" data-do="import">Import a folder…</button></div>`
-    : `<div class="home-srv"><div class="ellipsis hr-name">${esc(c.name)}</div>
-        <small class="muted">${esc(kindOf(c))} · ${live ? (S.status.state === "running" ? `running · ${n} online` : S.status.state) : "stopped"}</small></div>
-      <div class="row gap-s home-acts">${live ? `<button class="btn sm" data-go="console">Console</button><button class="btn sm" data-go="players">Players</button>`
-        : `<button class="btn primary sm" data-do="start">Start</button><button class="btn sm" data-go="servers">Manage</button>`}</div>`);
-  $("#home-join-card").hidden = $("#home-bk-card").hidden = !c;
-  if (c) homeExtras(c);
+  hdLinks();
+  $("#hd-pair").hidden = $("#home-join-card").hidden = $("#home-bk-card").hidden = !c;
+  if (c && HOME.id !== c.id) {
+    const lines = n => Array.from({ length: n }, (_, i) => `<i class="hd-skel line" style="width:${[90, 60, 75][i % 3]}%"></i>`).join("");
+    setHtml($("#home-join"), lines(3)); setHtml($("#home-bk"), lines(2)); setHtml($("#hd-warn"), lines(3)); setHtml($("#hd-activity"), lines(3));
+  }
+  if (!c) {
+    setHtml($("#hd-overview"), `<div class="hd-empty"><h2>Set up your first server</h2>
+      <p class="muted">Make one in a few steps, or bring in a server folder you already have. CraftKit downloads what it needs.</p>
+      <div class="row gap-s"><button class="btn primary" data-do="new">New server</button><button class="btn" data-do="import">Import a folder…</button></div></div>`);
+    return;
+  }
+  hdOverview(c);
+  homeExtras(c);
 }
-// Join options and the last backup, for a returning owner: fetched again when the server changes, or after half a minute.
-const HOME = { id: null, at: 0, net: null, bk: null };
+function hdOverview(c) {
+  const st = S.status, live = running() && st.id === c.id, t = live ? HOME.tel : null;
+  const state = live ? st.state : st.id === c.id && st.state === "crashed" ? "crashed" : "stopped";
+  const badge = { running: ["ok", "Running"], starting: ["warn", "Starting"], stopping: ["warn", "Stopping"], crashed: ["bad", "Crashed"], stopped: ["", "Stopped"] }[state] || ["", state];
+  const dash = "—", secs = live && st.since ? Date.now() / 1000 - st.since : 0;
+  const up = !secs ? dash : secs < 60 ? "<1 min" : secs < 3600 ? `${Math.floor(secs / 60)} min` : `${Math.floor(secs / 3600)} h ${Math.floor(secs % 3600 / 60)} min`;
+  const gb = mb => (mb / 1024).toFixed(1).replace(/\.0$/, "");
+  const wait = live && !t, skel = '<i class="hd-skel" aria-label="Loading"></i>';   // numbers not in yet: a placeholder
+  const tps = t?.tps != null ? t.tps.toFixed(1) : wait ? skel : dash;
+  const tiles = [
+    ["Players online", live ? String(st.players.length) : dash, live && st.players.length ? '<button class="hd-more" data-go="players">View players</button>' : live ? "Nobody yet" : ""],
+    ["Up for", up, ""],
+    ["Tick speed", tps, t?.tps != null ? (t.tps >= 19.5 ? "Smooth" : t.tps >= 15 ? "A little behind" : "Struggling") : live && t ? "No reading yet" : ""],
+    ["Memory", t?.ram_mb ? `${gb(t.ram_mb)} GB` : wait ? skel : dash, `of ${gb(t?.ram_max_mb || c.ram_max || 0)} GB allowed`],
+  ];
+  setHtml($("#hd-overview"), `<div class="hd-head">
+      <div class="grow"><div class="hd-name ellipsis">${esc(c.name)}</div><div class="muted hd-kind">${esc(kindOf(c))}</div></div>
+      <span class="badge-s ${badge[0]}">${badge[1]}</span>
+      <div class="row gap-s"><button class="btn sm" data-go="console">Console</button><button class="btn sm" data-go="servers">Server settings</button></div></div>
+    <div class="hd-metrics">${tiles.map(([k, v, sub]) => `<div class="hd-metric"><span class="muted">${k}</span><b>${v === skel ? v : esc(v)}</b><small class="muted">${sub.startsWith("<button") ? sub : esc(sub) || "&nbsp;"}</small></div>`).join("")}</div>
+    ${live ? "" : `<p class="muted hd-note">${state === "crashed" ? "It stopped by itself. The Console says why." : "Stopped. Press Start to bring it online; numbers appear while it runs."}</p>`}`);
+}
+// Join options, the last backup, the numbers, warnings and recent activity: fetched again when the server changes,
+// or after half a minute (the numbers every ten seconds while it runs).
 async function homeExtras(c) {
-  const fresh = HOME.id !== c.id || Date.now() - HOME.at > 30000;
+  const fresh = HOME.id !== c.id || Date.now() - HOME.at > 30000, live = running() && S.status.id === c.id;
+  const telFresh = live && Date.now() - HOME.telAt > 10000;
+  if (HOME.id !== c.id) Object.assign(HOME, { tel: null, act: null });
+  const asks = [];
   if (fresh) {
     HOME.id = c.id; HOME.at = Date.now();
-    const [net, bk] = await Promise.all([api("network_status", c.id, false), api("backups_list", c.id)]);
-    if (HOME.id !== c.id) return;
-    HOME.net = net.error ? null : net; HOME.bk = bk.error ? null : bk;
+    asks.push(Promise.all([api("network_status", c.id, false), api("backups_list", c.id), api("history_search", c.id, "", "", "", 0)]).then(([net, bk, act]) => {
+      if (HOME.id !== c.id) return;
+      HOME.net = net.error ? null : net; HOME.bk = bk.error ? null : bk; HOME.act = act.error ? null : act;
+    }));
   }
+  if (telFresh) { HOME.telAt = Date.now(); asks.push(api("telemetry_get").then(t => { HOME.tel = t.error ? null : t; })); }
+  if (!live) HOME.tel = null;
+  if (asks.length) { await Promise.all(asks); if (HOME.id !== c.id || S.page !== "home") return; hdOverview(c); }
   const d = HOME.net, b = HOME.bk;
+  let tested = null;
   if (d) {
     const port = d.port === 25565 ? "" : ":" + d.port, t = Object.values(d.tunnels).find(x => x.address);
-    const tested = CN.test && d.public_ip && CN.test.addr === d.public_ip + port ? CN.test : null;
+    tested = CN.test && d.public_ip && CN.test.addr === d.public_ip + port ? CN.test : null;
     setHtml($("#home-join"), `<div class="hj-row"><span class="grow"><b>Home network</b><small class="muted">Same Wi-Fi or router as this PC</small></span>
         <code>${esc(d.lan_ip + port)}</code><button class="icon-btn" data-copy="${esc(d.lan_ip + port)}" title="Copy">${icon.copy}</button></div>
       <div class="hj-row"><span class="grow"><b>Outside your home</b><small class="muted">${t ? `Through ${t.kind === "playit" ? "playit.gg" : "ngrok"}` : tested?.online ? "Checked from outside" : tested ? "A test from outside got no answer" : "Not checked yet"}</small></span>
@@ -885,17 +919,61 @@ async function homeExtras(c) {
       : `<p class="muted home-note">No backups yet. A backup is a zipped copy of the worlds you can go back to.</p>
         <div class="row gap-s home-acts"><button class="btn primary sm" data-do="backup">Create first backup</button></div>`);
   }
+  // what needs a look, worst first; each with the page that deals with it
+  const w = [], st = S.status;
+  if (st.id === c.id && st.state === "crashed") w.push(["bad", `Stopped unexpectedly (exit code ${st.exit_code})`, "The Console says what went wrong.", "console", "Console"]);
+  for (const a of (live && HOME.tel?.alerts) || []) w.push(["bad", a.title, a.text, "perf", "Performance"]);
+  if (tested && !tested.online) w.push(["warn", "Friends outside can't reach the server", "A test from outside got no answer.", "connect", "Connect"]);
+  if (b) {                                              // one row for backups, whatever is wrong with them
+    const none = !b.items.length, old = !none && Date.now() / 1000 - b.items[0].when > 7 * 86400;
+    const head = none ? "No backups yet" : old ? "Last backup over a week ago" : "Automatic backups are off";
+    const sub = [none || old ? "" : "", b.every ? "" : none || old ? "Automatic backups are off too." : "The world isn't saved while it runs."].join("") || fmtWhen(b.items[0].when);
+    if (none || old || !b.every) w.push([none || old ? "warn" : "", head, sub, "backups", "Set up"]);
+  }
+  if (PR.pendingFor === c.id && PR.pending.size) w.push(["warn", `${plural(PR.pending.size, "setting")} wait for a restart`, [...PR.pending.keys()].slice(0, 3).map(prLabel).join(", ") + (PR.pending.size > 3 ? " …" : ""), "props", "Review"]);
+  if (SV.updates[c.id]) w.push(["", `A newer ${ENGINE[c.engine] || "server"} build is out`, `Build ${SV.updates[c.id]} for Minecraft ${c.mc}.`, "servers", "Servers"]);
+  const u = HOME.upd && HOME.upd.server === c.id ? HOME.upd : null;
+  if (u?.content) w.push(["", `${plural(u.content, "update")} for mods and plugins`, "Newer versions are waiting.", "content", "Mods & Plugins"]);
+  if (u?.datapacks) w.push(["", `${plural(u.datapacks, "datapack update")}`, "Newer versions are waiting.", "datapacks", "Datapacks"]);
+  setHtml($("#hd-warn"), w.length ? w.slice(0, 5).map(([lv, head, sub, page, label]) => `<div class="hd-row">
+      <span class="hd-dot ${lv}"></span><span class="grow"><b>${esc(head)}</b><small class="muted">${esc(sub)}</small></span>
+      <button class="btn ghost sm" data-go="${page}">${esc(label)}</button></div>`).join("")
+    : `<div class="hd-row"><span class="hd-dot ok"></span><span class="grow"><b>Nothing needs your attention</b><small class="muted">Backups, updates and alerts are all in order.</small></span></div>`);
+  // the latest joins, leaves and chat from the server's logs
+  const ev = HOME.act?.events || [];
+  setHtml($("#hd-activity"), HOME.act?.need_scan ? `<p class="muted home-note">The older logs haven't been read yet. Open History to read them once.</p>`
+    : !ev.length ? `<p class="muted home-note">Nothing yet. Joins, leaves and chat show up here once players have been on.</p>`
+    : ev.slice(0, 6).map(e => `<div class="hd-row hd-act"><span class="hd-when muted">${esc(hdAgo(e.t))}</span>
+        <span class="grow ellipsis">${e.kind === "chat" ? `<b>${esc(e.player)}</b> <span class="muted">${esc(e.text)}</span>` : `<b>${esc(e.player)}</b> <span class="muted">${e.kind === "join" ? "joined" : "left"}</span>`}</span></div>`).join(""));
 }
-$(".home-side").addEventListener("click", async e => {
+// Frequently used pages first (counted on this PC); All pages opens the full list, straight from the sidebar.
+const HD_DEFAULT = ["console", "players", "props", "content", "connect", "backups", "worlds", "perf"];
+function hdVisit(page) { try { const v = JSON.parse(localStorage.getItem("ck-visits") || "{}"); v[page] = (v[page] || 0) + 1; localStorage.setItem("ck-visits", JSON.stringify(v)); } catch { /* private mode */ } }
+function hdLinks() {
+  let v = {}; try { v = JSON.parse(localStorage.getItem("ck-visits") || "{}"); } catch { /* none */ }
+  const items = $$(".nav .nav-item:not([hidden])").filter(b => b.dataset.page !== "home"), byPage = Object.fromEntries(items.map(b => [b.dataset.page, b]));
+  const used = Object.keys(v).filter(p => byPage[p]).sort((a, b) => v[b] - v[a]);
+  const top = (used.length >= 4 ? used : [...used, ...HD_DEFAULT.filter(p => !used.includes(p))]).filter(p => byPage[p]).slice(0, 8);
+  const all = $("#home-tools").classList.contains("all");
+  const link = b => { const g = b.closest(".nav-group")?.dataset.group;
+    return `<button class="hd-link" data-page="${b.dataset.page}"${g ? ` data-group="${g}"` : ""} title="${esc(PAGES[b.dataset.page]?.sub || "")}">
+      <span class="ht-icon">${$("svg", b).outerHTML}</span><span>${$("span", b).innerHTML}</span></button>`; };
+  $(".hd-links-head").textContent = all ? "All pages" : used.length >= 4 ? "Frequently used" : "Jump to";
+  $("#hd-all").textContent = all ? "Show fewer" : "All pages";
+  setHtml($("#home-tools"), (all ? items : top.map(p => byPage[p])).map(link).join(""));
+}
+$("#hd-all").addEventListener("click", () => { $("#home-tools").classList.toggle("all"); hdLinks(); });
+const hdAgo = t => { const s = Date.now() / 1000 - t; return s < 60 ? "just now" : s < 3600 ? `${Math.floor(s / 60)} min ago` : s < 86400 ? `${Math.floor(s / 3600)} h ago` : `${Math.floor(s / 86400)} d ago`; };
+setInterval(() => { if (S.page === "home" && running() && !document.hidden) renderHome(); }, 10000);
+$("#page-home").addEventListener("click", async e => {
   const cp = e.target.closest("[data-copy]"); if (cp) return copyText(cp.dataset.copy, "Address copied");
+  const l = e.target.closest(".hd-link"); if (l) return go(l.dataset.page);
   const g = e.target.closest("[data-go]"); if (g) return go(g.dataset.go);
   const b = e.target.closest("[data-do]"); if (!b) return;
   if (b.dataset.do === "new") { go("servers"); wzOpen(true); }
   else if (b.dataset.do === "import") { go("servers"); svImportFolder(); }
-  else if (b.dataset.do === "start") startServer(cur().id);
   else if (b.dataset.do === "backup") { const r = await api("backup_now", HOME.id); if (r.error) toast("Couldn't back up", r.error, "err"); else { HOME.at = 0; pollSoon(); } }
 });
-$("#home-tools").addEventListener("click", e => { const t = e.target.closest(".home-tile"); if (t) go(t.dataset.page); });
 
 /* ================= Settings ================= */
 // The sections are tabs: the list beside them (built from the section headings) shows one at a time.
@@ -1168,7 +1246,10 @@ function onState(e) {
   if (before.state === "starting" && e.state === "running") toast(`${e.name} is running`, "Players on this PC and your home network can join. Connect shows whether friends elsewhere can.", "ok",
     S.page === "connect" ? null : { label: "Join options", fn: () => go("connect") }, 8000);
   if (e.state === "crashed") coCrash(e.id);
-  if (e.state === "starting") { $("#co-crash").hidden = true; if (PR.pendingFor === e.id) PR.pending.clear(); }
+  if (e.state === "starting") { $("#co-crash").hidden = true; if (PR.pendingFor === e.id) PR.pending.clear(); if (PR.restartFor === e.id) PR.restartFor = null; }
+  if (PR.restartFor === e.id && e.state === "crashed") PR.restartFor = null;
+  else if (PR.restartFor === e.id && e.state === "stopped") setTimeout(() => startServer(e.id), 300);   // Restart server: stopped, start again
+  if (S.page === "props") prPend();
   if (e.state === "crashed") toast(`${e.name} stopped unexpectedly`, `Exit code ${e.exit_code}. The console shows why.`, "err", S.page === "console" ? null : { label: "Console", fn: () => go("console") }, 12000);
   if (e.state === "stopped" && before.state === "stopping") toast(`${e.name} ${e.killed ? "was ended" : "stopped"}`, e.killed ? "It didn't get to finish saving." : "The world was saved.", "info", null, 3500);
   updateBar();
@@ -1616,23 +1697,93 @@ async function prOpen() {
 function prRender() {
   const d = PR.data, raw = seg("pr-view") === "raw";
   $("#pr-list").hidden = !d || raw; $("#pr-raw-box").hidden = !d || !raw;
-  $("#pr-look").hidden = !d || raw;
+  $("#pr-look").hidden = !d || raw; $("#pr-body").hidden = !d || raw;
   if (d && !raw) { lkOpen(); rpOpen(); }
   $("#pr-head").textContent = d ? cur().name : "Settings";
-  $("#pr-note").textContent = !d ? "" : !d.exists ? "This server hasn't started yet, so it has no settings file. What you set here is used when it first starts."
+  const note = !d ? "" : !d.exists ? "This server hasn't started yet, so it has no settings file. What you set here is used when it first starts."
     : d.live ? "The server is running. Changes are saved now and take effect after a restart." : "";
+  $("#pr-note-text").textContent = note; $("#pr-note").hidden = !note;
+  prPend();
   if (!d) return;
   if (raw) { $("#pr-raw").value = d.raw; return; }
   const v = d.values, has = f => !d.exists || f.key in v, val = f => f.key in v ? v[f.key] : String(f.default);
   const control = f => f.kind === "bool" ? `<label class="toggle"><input type="checkbox" data-k="${f.key}" ${val(f) === "true" || val(f) === "True" ? "checked" : ""}><i></i></label>`
-    : f.kind === "pick" ? `<select data-k="${f.key}">${f.options.map(o => `<option ${o === val(f) ? "selected" : ""}>${o}</option>`).join("")}</select>`
+    : f.kind === "pick" ? `<select data-k="${f.key}">${f.options.map(o => `<option value="${esc(o)}" ${o === val(f) ? "selected" : ""}>${esc(prCap(o))}</option>`).join("")}</select>`
     : f.kind === "int" ? `<input class="num" type="number" data-k="${f.key}" min="${f.min}" max="${f.max}" value="${esc(val(f))}">`
     : `<input class="set-input" data-k="${f.key}" value="${esc(val(f))}" spellcheck="false">`;
   $("#pr-list").innerHTML = d.fields.map(g => [g.group, g.fields.filter(has)]).filter(g => g[1].length).map(([name, fs]) =>
-    `<div class="card"><h2>${esc(name)}</h2>${fs.map(f => `<div class="set-row"><div><b>${esc(f.label)}${PR.pending.has(f.key) ? ` <span class="badge-s warn pr-pending" title="Saved while the server was running: it takes effect at the next start">After restart</span>` : ""}</b>${f.help ? `<p class="muted">${esc(f.help)}</p>` : ""}</div>${control(f)}</div>`).join("")}</div>`).join("");
+    `<div class="card pr-sec"><h2>${esc(name)}</h2>${fs.map(f => `<div class="set-row"><div><b>${esc(f.label)}${PR.pending.has(f.key) ? ` <span class="badge-s warn pr-pending" title="Saved while the server was running: it takes effect at the next start">After restart</span>` : ""}</b>${f.help ? `<p class="muted">${esc(f.help)}</p>` : ""}</div>${control(f)}</div>`).join("")}</div>`).join("");
+  prNav(); prFind();
 }
-// Settings saved while the server runs wait for its next start; a start (or another server) clears the marks.
-PR.pending = new Set();
+const prCap = o => /^[a-z]+$/.test(o) ? o[0].toUpperCase() + o.slice(1) : o;     // survival → Survival; anything odd as it is
+const prShow = (k, v) => { const f = PR.data?.fields.flatMap(g => g.fields).find(x => x.key === k);
+  return v == null || v === "" ? "empty" : f?.kind === "bool" ? (String(v).toLowerCase() === "true" ? "On" : "Off") : f?.kind === "pick" ? prCap(String(v)) : String(v); };
+const prLabel = k => PR.data?.fields.flatMap(g => g.fields).find(x => x.key === k)?.label || k;
+// The section list on the left: every section of the page, the one in view marked as you scroll.
+function prNav() {
+  const secs = $$("#pr-list > .card, #pr-look > .card");
+  secs.forEach((s, i) => { s.dataset.sec = i; });
+  setHtml($("#pr-nav-list"), secs.map((s, i) => `<button class="pr-nav-item" data-sec="${i}">${esc($("h2", s).textContent)}</button>`).join(""));
+  prSpy();
+}
+function prSpy() {
+  if (S.page !== "props") return;
+  const top = $(".pages").getBoundingClientRect().top + 90, secs = $$("#pr-list > .card, #pr-look > .card").filter(s => !s.hidden && s.offsetParent);
+  let on = secs[0]; for (const s of secs) if (s.getBoundingClientRect().top <= top) on = s;
+  $$(".pr-nav-item").forEach(b => b.classList.toggle("active", !!on && b.dataset.sec === on.dataset.sec));
+}
+$(".pages").addEventListener("scroll", () => { if (S.page === "props") prSpy(); }, { passive: true });
+$("#pr-nav-list").addEventListener("click", e => {
+  const b = e.target.closest(".pr-nav-item"); if (!b) return;
+  $(`[data-sec="${b.dataset.sec}"].card`)?.scrollIntoView({ block: "start", behavior: calm.matches ? "auto" : "smooth" });
+});
+// Find a setting: rows whose name, description or file key match; sections with none fold away.
+function prFind() {
+  const q = $("#pr-find").value.trim().toLowerCase();
+  let any = false;
+  $$("#pr-list > .card, #pr-look > .card").forEach(sec => {
+    let n = 0;
+    $$(".set-row", sec).forEach(r => { const hit = !q || (r.textContent + " " + ($("[data-k]", r)?.dataset.k || "")).toLowerCase().includes(q); r.hidden = !hit; n += hit; });
+    const title = $("h2", sec).textContent.toLowerCase().includes(q);
+    if (title && q) $$(".set-row", sec).forEach(r => { r.hidden = false; n++; });
+    sec.hidden = !!q && !n; any = any || !sec.hidden;
+    $(`.pr-nav-item[data-sec="${sec.dataset.sec}"]`)?.toggleAttribute("hidden", sec.hidden);
+  });
+  $("#pr-none").hidden = any;
+  prSpy();
+}
+$("#pr-find").addEventListener("input", prFind);
+$("#pr-find").addEventListener("keydown", e => { if (e.key === "Escape" && e.target.value) { e.stopPropagation(); e.target.value = ""; prFind(); } });
+// Settings saved while the server runs wait for its next start; a start (or another server) clears them.
+// key -> { from, to }: a setting put back to what it was is no longer pending.
+PR.pending = new Map();
+function prMark(k, from, to) {
+  const was = PR.pending.get(k), start = was ? was.from : from;
+  if (String(start ?? "") === String(to ?? "")) PR.pending.delete(k); else PR.pending.set(k, { from: start, to });
+}
+function prPend() {
+  const n = PR.pendingFor === S.current ? PR.pending.size : 0, again = PR.restartFor && PR.restartFor === S.current;
+  $("#pr-pend").hidden = !n && !again || !PR.data;
+  $("#pr-pend-count").textContent = again ? "Restarting…" : `${plural(n, "change")} pending`;
+  $("#pr-restart").disabled = !!again || !running() || S.status.id !== PR.pendingFor || S.status.state !== "running";
+  $("#pr-review").disabled = !!again;
+}
+const prWho = () => { const on = S.status.players;
+  return on.length ? ` ${plural(on.length, "player")} ${on.length === 1 ? "is" : "are"} online and will be disconnected: ${on.slice(0, 6).join(", ")}${on.length > 6 ? ` and ${on.length - 6} more` : ""}.` : ""; };
+async function prRestart(asked = false) {
+  const st = S.status;
+  if (!running() || st.id !== PR.pendingFor) return;
+  if (!asked && !await confirmBox(`Restart ${st.name}?`, `The world is saved, then the server stops and starts again with the new settings.${prWho()}`, "Restart server", !!st.players.length)) return;
+  PR.restartFor = st.id; prPend();
+  api("stop_server"); pollSoon();
+}
+$("#pr-restart").addEventListener("click", () => prRestart());
+$("#pr-review").addEventListener("click", async () => {
+  const rows = [...PR.pending].map(([k, c]) => `<div class="pr-chg"><b>${esc(prLabel(k))}</b><span class="muted">${esc(prShow(k, c.from))}</span><span class="pr-arrow">→</span><span>${esc(prShow(k, c.to))}</span></div>`).join("");
+  const live = $("#pr-restart").disabled ? "" : prWho();
+  const ok = await confirmBox(`${plural(PR.pending.size, "change")} waiting for a restart`, `These are saved in the settings file. The server reads them when it starts.${live}`, $("#pr-restart").disabled ? "OK" : "Restart server", !!live, rows);
+  if (ok && !$("#pr-restart").disabled) prRestart(true);
+});
 $("#pr-list").addEventListener("change", async e => {
   const el = e.target.closest("[data-k]"); if (!el) return;
   let value = el.type === "checkbox" ? el.checked : el.value;
@@ -1640,17 +1791,27 @@ $("#pr-list").addEventListener("change", async e => {
     value = Math.round(+value);
     if (Number.isNaN(value) || value < +el.min || value > +el.max) { toast("That's outside the allowed range", `${el.min} to ${el.max}`, "info", null, 3000); return prRender(); }
   }
+  const before = PR.data.values[el.dataset.k];
   const r = await api("set_properties", S.current, { [el.dataset.k]: value });
   if (r.error) return toast("Couldn't save", r.error, "err");
   PR.data.values = r.values; PR.data.exists = true;
-  if (r.live) { PR.pending.add(el.dataset.k); PR.pendingFor = S.current; prRender(); }
-  toast("Saved", r.live ? "Restart the server for it to take effect." : "", "info", null, r.live ? 3500 : 1500);
+  if (r.live) {
+    if (PR.pendingFor !== S.current) { PR.pending.clear(); PR.pendingFor = S.current; }
+    prMark(el.dataset.k, before, r.values[el.dataset.k]); prRender();
+  }
+  if (!r.live) toast("Saved", "", "info", null, 1500);      // while it runs, the pending bar says it
 });
 $("#pr-raw-save").addEventListener("click", async () => {
-  const r = await api("set_properties_raw", S.current, $("#pr-raw").value);
+  const before = { ...PR.data.values }, id = S.current;
+  const r = await api("set_properties_raw", id, $("#pr-raw").value);
   if (r.error) return toast("Couldn't save", r.error, "err");
-  toast("File saved", r.live ? "Restart the server for it to take effect." : "", "info", null, 3000);
-  prOpen();
+  toast("File saved", r.live ? "It takes effect when the server restarts." : "", "info", null, 3000);
+  await prOpen();
+  if (r.live && PR.data && S.current === id) {                // every line the edit changed waits for the restart too
+    if (PR.pendingFor !== id) { PR.pending.clear(); PR.pendingFor = id; }
+    for (const k of new Set([...Object.keys(before), ...Object.keys(PR.data.values)])) if (before[k] !== PR.data.values[k]) prMark(k, before[k], PR.data.values[k]);
+    prPend();
+  }
 });
 $("#pr-raw-reset").addEventListener("click", () => { $("#pr-raw").value = PR.data.raw; });
 
@@ -2112,6 +2273,7 @@ function contentDone(r) {
 // in the background and answers with an "updates" event; the answer is kept for six hours.
 const UPD = { for: null };
 function updatesShow(u) {
+  if (u) HOME.upd = u;                                    // Home lists them under Needs attention
   const mine = u && u.server === S.current;
   $("#nb-content").textContent = mine && u.content ? u.content : "";
   $("#nb-datapacks").textContent = mine && u.datapacks ? u.datapacks : "";
