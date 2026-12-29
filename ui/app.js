@@ -112,6 +112,7 @@ const icon = {
   open: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
   folder: '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
   trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  copy: '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
 };
 
 let ready;
@@ -184,9 +185,10 @@ function go(page, keep = false) {
   // breadcrumb, page icon and area colour all come from the page's sidebar item
   const item = $(`.nav-item[data-page="${page}"]`), folder = item?.closest(".nav-group");
   $("#page-icon").innerHTML = item ? $("svg", item).outerHTML : "";
+  const name = item ? $("span", item).textContent : P.title, group = folder ? $(".nav-head span", folder).textContent : "";
   $("#crumb").innerHTML = `<span class="crumb-icon" aria-hidden="true">${$("#page-icon").innerHTML}</span>`
-    + (folder ? `<span>${esc($(".nav-head span", folder).textContent)}</span><i>/</i>` : "")
-    + `<b>${esc(item ? $("span", item).textContent : P.title)}</b>`;
+    + (group && group !== name ? `<span>${esc(group)}</span><i>/</i>` : "")          // never "Players / Players"
+    + `<b>${esc(name)}</b>`;
   $(".main").dataset.page = page;
   if (folder) $(".main").dataset.group = folder.dataset.group; else delete $(".main").dataset.group;
   if (!keep) pages.scrollTop = 0;
@@ -198,6 +200,7 @@ function go(page, keep = false) {
     old._gone = setTimeout(() => pageGone(old), FADE_OUT.duration);
   }
   if (fresh) { replay($(".page-head"), "head-in"); replay($("#crumb"), "head-in"); }
+  headActs();
   fitInspector();
   if (page === "home") renderHome();
   if (page === "settings") renderSettings();
@@ -223,6 +226,51 @@ function go(page, keep = false) {
   if (page === "client") clOpen();
   if (page === "help") hpRender();
 }
+/* ---------- the frame in Light and Dark ----------
+   Glass keeps the server bar at the foot of the page and each page's buttons where the page puts them. Light and Dark
+   are laid out like a SaaS dashboard: the server bar sits in the sidebar under the server switcher, and the buttons
+   marked data-head go up into the page header, on the right. The nodes themselves move (their listeners go with
+   them); a comment left in each one's place is where it goes back to. */
+const flat = () => document.documentElement.dataset.theme !== "glass";
+function placeBar() {
+  const bar = $("#jobbar"), box = flat() ? $("#srv-box") : $(".main");
+  if (bar.parentElement !== box) box.append(bar);
+  headActs();
+}
+function headActs() {
+  const box = $("#page-acts");
+  for (const el of [...box.children]) { el._home?.replaceWith(el); delete el._home; }
+  if (!flat()) return;
+  for (const el of $$(`#page-${S.page} [data-head]`)) {
+    el._home = document.createComment("data-head");
+    el.replaceWith(el._home);
+    box.append(el);
+  }
+}
+// The switcher: the selected server, its state as a dot, and a menu of every server.
+function srvRender() {
+  const c = running() ? S.servers.find(x => x.id === S.status.id) : cur(), st = S.status;
+  $("#srv-name").textContent = c ? c.name : "No server yet";
+  $("#srv-kind").textContent = c ? kindOf(c) : "Create one to get started";
+  $("#srv-dot").className = "srv-dot " + (!c ? "" : st.id !== c.id ? "" : st.state === "running" ? "run" : st.state === "crashed" ? "bad" : st.state === "stopped" ? "" : "busy");
+}
+function pickServer(id) {
+  if (id === S.current) return;
+  S.current = id; api("set_current", id);
+  svRender(); updateBar();
+  if (UPD.for !== S.current) updatesLook();
+  go(S.page, true);                                      // the open page shows the new server
+}
+$("#srv-switch").addEventListener("click", e => {
+  const state = s => S.status.id === s.id && S.status.state !== "stopped" ? ` · ${S.status.state}` : "";
+  popMenu(e.currentTarget, [
+    ...S.servers.map(s => ({ label: (s.id === S.current ? "✓ " : "") + s.name, sub: kindOf(s) + state(s), run: () => pickServer(s.id) })),
+    ...(S.servers.length ? ["-"] : []),
+    { label: "New server…", run: () => { go("servers"); wzOpen(true); } },
+    { label: "Manage servers", run: () => go("servers") },
+  ]);
+});
+
 function pageGone(p) {
   clearTimeout(p._gone);
   p.classList.remove("leaving");
@@ -322,7 +370,14 @@ function navShowActive(page) {
     g.classList.toggle("has-active", has);
     if (has && !g.classList.contains("open")) navSet(g, true);       // never hide the page you're on
   });
+  // a page opened from the palette or a link may sit below the part of the list in view: bring it in
+  const item = $(`.nav .nav-item[data-page="${page}"]`), nav = item?.closest(".nav");
+  if (item && nav.scrollHeight > nav.clientHeight) setTimeout(() => { item.scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" }); navFade(); }, 260);
 }
+// When the list is longer than the sidebar, its foot fades out: there is more below.
+function navFade() { const n = $(".nav"); n.classList.toggle("more-below", n.scrollTop + n.clientHeight < n.scrollHeight - 4); }
+$(".nav").addEventListener("scroll", navFade, { passive: true });
+new ResizeObserver(navFade).observe($(".nav"));
 $$(".nav-group").forEach(g => {
   if (navOpen[g.dataset.group] === false) navSet(g, false);
   $(".nav-head", g).addEventListener("click", () => navSet(g, !g.classList.contains("open")));
@@ -383,6 +438,7 @@ function applyTheme(choice) {
   $("#set-backdrop-row").hidden = choice !== "glass";
   remember("theme", choice);                             // init() paints with it before the settings arrive
   tintWindow();
+  placeBar();
 }
 // The title bar takes the colour of the page under it. Asked quietly: a program built before this just keeps its own.
 function tintWindow() {
@@ -647,6 +703,36 @@ function promptBox(title, text, value = "", okLabel = "Save") {
   });
 }
 
+// A small menu under a button. items: {label, sub?, danger?, run} or "-" for a line between groups. A second click on
+// the button, a click elsewhere or Escape closes it; arrow keys move between its items.
+function popMenu(anchor, items) {
+  const open = $(".menu-pop.pop-menu");
+  if (open) { open._close(); if (open._for === anchor) return; }
+  const m = document.createElement("div");
+  m.className = "menu-pop pop-menu"; m.setAttribute("role", "menu"); m._for = anchor;
+  m.innerHTML = items.map((it, i) => it === "-" ? `<div class="menu-sep"></div>`
+    : `<button class="menu-item${it.danger ? " danger" : ""}" role="menuitem" data-i="${i}"><span>${esc(it.label)}</span>${it.sub ? `<small class="muted">${esc(it.sub)}</small>` : ""}</button>`).join("");
+  document.body.append(m);
+  const r = anchor.getBoundingClientRect();
+  m.style.left = Math.max(8, Math.min(r.right - m.offsetWidth, innerWidth - m.offsetWidth - 8)) + "px";
+  m.style.top = (r.bottom + m.offsetHeight + 8 > innerHeight ? Math.max(8, r.top - m.offsetHeight - 4) : r.bottom + 4) + "px";
+  anchor.setAttribute("aria-expanded", "true");
+  const out = e => { if (!m.contains(e.target) && !anchor.contains(e.target)) close(); };
+  const key = e => {
+    const btns = $$(".menu-item", m), at = btns.indexOf(document.activeElement);
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); anchor.focus(); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); btns[(at + (e.key === "ArrowDown" ? 1 : -1) + btns.length) % btns.length].focus(); }
+    else if (e.key === "Tab") close();
+  };
+  const close = m._close = () => {
+    m.remove(); anchor.setAttribute("aria-expanded", "false");
+    document.removeEventListener("mousedown", out, true); document.removeEventListener("keydown", key, true);
+  };
+  m.addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (b) { close(); items[+b.dataset.i].run(); } });
+  document.addEventListener("mousedown", out, true); document.addEventListener("keydown", key, true);
+  $(".menu-item", m)?.focus();
+}
+
 /* ================= Keyboard: command palette, shortcuts, Escape ================= */
 const SHORTCUTS = [["Ctrl+K", "Jump to anything (this list)"], ["Ctrl+Enter", "Start or stop the server"],
   ["Ctrl+H", "Home"], ["Ctrl+,", "Settings"], ["F1", "Help for the page you are on"], ["Esc", "Close the top panel"]];
@@ -672,8 +758,9 @@ function palItems() {
     setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
   act("Switch to Glass theme", "", () => setTheme("glass"), document.documentElement.dataset.theme !== "glass");
   act(`${$("#action").textContent} ${running() ? S.status.name : cur()?.name || ""}`.trim(), "Ctrl+Enter", barAction, !S.task);
-  act("New server", "Servers", () => { go("servers"); svForm(true); });
-  act("New server, guided", "Pick a play style and get sensible settings", () => { go("servers"); wzOpen(true); });
+  act("New server", "Pick a play style and get sensible settings", () => { go("servers"); wzOpen(true); });
+  act("New server, set up myself", "Pick the engine and version yourself", () => { go("servers"); svForm(true); });
+  act("Import a server folder", "Servers", () => { go("servers"); svImportFolder(); });
   act("Open the selected server's folder", cur()?.path || "", () => api("open_server_folder", S.current), !!cur());
   for (const h of HELP) items.push({ kind: "Help", label: `Help: ${h.title}`, sub: hpPlain(h.intro), run: () => hpOpen(h.id) });
   return items;
@@ -758,13 +845,56 @@ function renderHome() {
       <div class="home-tiles">${$$(".nav-item:not([hidden])", g).map(b => `<button class="home-tile" data-page="${b.dataset.page}">
         <span class="ht-icon">${$("svg", b).outerHTML}</span><span class="ht-text"><b>${$("span", b).innerHTML}</b>
         <small class="muted">${esc(PAGES[b.dataset.page]?.sub || "")}</small></span></button>`).join("")}</div></div>`).join(""));
-  const c = running() ? S.servers.find(s => s.id === S.status.id) : cur();
-  setHtml($("#home-server"), !c ? `<p class="muted home-none">No server yet. Create or import one on the Servers page.</p>`
-    : `<div class="hr-row"><div class="grow"><div class="ellipsis hr-name">${esc(c.name)}</div>
-        <small class="muted">${esc(kindOf(c))} · ${running() ? (S.status.state === "running" ? `running · ${S.status.players.length} online` : S.status.state) : "stopped"}</small></div>
-        <button class="btn ghost sm" data-go="${running() ? "console" : "servers"}">${running() ? "Console" : "Manage"}</button></div>`);
+  const c = running() ? S.servers.find(s => s.id === S.status.id) : cur(), live = running() && S.status.id === c?.id;
+  const n = S.status.players.length;
+  setHtml($("#home-server"), !c ? `<p class="muted home-none">No server yet. Make one in a few steps, or bring in one you already have.</p>
+      <div class="row gap-s home-acts"><button class="btn primary sm" data-do="new">New server</button><button class="btn sm" data-do="import">Import a folder…</button></div>`
+    : `<div class="home-srv"><div class="ellipsis hr-name">${esc(c.name)}</div>
+        <small class="muted">${esc(kindOf(c))} · ${live ? (S.status.state === "running" ? `running · ${n} online` : S.status.state) : "stopped"}</small></div>
+      <div class="row gap-s home-acts">${live ? `<button class="btn sm" data-go="console">Console</button><button class="btn sm" data-go="players">Players</button>`
+        : `<button class="btn primary sm" data-do="start">Start</button><button class="btn sm" data-go="servers">Manage</button>`}</div>`);
+  $("#home-join-card").hidden = $("#home-bk-card").hidden = !c;
+  if (c) homeExtras(c);
 }
-$("#home-server").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
+// Join options and the last backup, for a returning owner: fetched again when the server changes, or after half a minute.
+const HOME = { id: null, at: 0, net: null, bk: null };
+async function homeExtras(c) {
+  const fresh = HOME.id !== c.id || Date.now() - HOME.at > 30000;
+  if (fresh) {
+    HOME.id = c.id; HOME.at = Date.now();
+    const [net, bk] = await Promise.all([api("network_status", c.id, false), api("backups_list", c.id)]);
+    if (HOME.id !== c.id) return;
+    HOME.net = net.error ? null : net; HOME.bk = bk.error ? null : bk;
+  }
+  const d = HOME.net, b = HOME.bk;
+  if (d) {
+    const port = d.port === 25565 ? "" : ":" + d.port, t = Object.values(d.tunnels).find(x => x.address);
+    const tested = CN.test && d.public_ip && CN.test.addr === d.public_ip + port ? CN.test : null;
+    setHtml($("#home-join"), `<div class="hj-row"><span class="grow"><b>Home network</b><small class="muted">Same Wi-Fi or router as this PC</small></span>
+        <code>${esc(d.lan_ip + port)}</code><button class="icon-btn" data-copy="${esc(d.lan_ip + port)}" title="Copy">${icon.copy}</button></div>
+      <div class="hj-row"><span class="grow"><b>Outside your home</b><small class="muted">${t ? `Through ${t.kind === "playit" ? "playit.gg" : "ngrok"}` : tested?.online ? "Checked from outside" : tested ? "A test from outside got no answer" : "Not checked yet"}</small></span>
+        ${t ? `<code>${esc(t.address)}</code><button class="icon-btn" data-copy="${esc(t.address)}" title="Copy">${icon.copy}</button>`
+          : tested?.online ? `<code>${esc(tested.addr)}</code><button class="icon-btn" data-copy="${esc(tested.addr)}" title="Copy">${icon.copy}</button>`
+          : `<button class="btn sm" data-go="connect">Set up</button>`}</div>`);
+  }
+  if (b) {
+    const last = b.items[0], every = { 30: "every 30 minutes", 60: "every hour", 180: "every 3 hours", 360: "every 6 hours", 720: "every 12 hours", 1440: "once a day" }[b.every];
+    setHtml($("#home-bk"), last ? `<div class="hj-row"><span class="grow"><b>Last backup</b><small class="muted">${esc(fmtWhen(last.when))} · ${esc(fmtSize(last.size))}</small></span></div>
+        <p class="muted home-note">${every ? `Automatic backups run ${every} while the server is running.` : "Automatic backups are off."}</p>
+        <div class="row gap-s home-acts"><button class="btn sm" data-do="backup">Back up now</button></div>`
+      : `<p class="muted home-note">No backups yet. A backup is a zipped copy of the worlds you can go back to.</p>
+        <div class="row gap-s home-acts"><button class="btn primary sm" data-do="backup">Create first backup</button></div>`);
+  }
+}
+$(".home-side").addEventListener("click", async e => {
+  const cp = e.target.closest("[data-copy]"); if (cp) return copyText(cp.dataset.copy, "Address copied");
+  const g = e.target.closest("[data-go]"); if (g) return go(g.dataset.go);
+  const b = e.target.closest("[data-do]"); if (!b) return;
+  if (b.dataset.do === "new") { go("servers"); wzOpen(true); }
+  else if (b.dataset.do === "import") { go("servers"); svImportFolder(); }
+  else if (b.dataset.do === "start") startServer(cur().id);
+  else if (b.dataset.do === "backup") { const r = await api("backup_now", HOME.id); if (r.error) toast("Couldn't back up", r.error, "err"); else { HOME.at = 0; pollSoon(); } }
+});
 $("#home-tools").addEventListener("click", e => { const t = e.target.closest(".home-tile"); if (t) go(t.dataset.page); });
 
 /* ================= Settings ================= */
@@ -925,6 +1055,10 @@ function updateBar() {
   } else if (!c) text = "No server yet";
   else if (st.state === "crashed" && st.id === c.id) { text = `${c.name} stopped unexpectedly (exit code ${st.exit_code})`; cls = "bad"; }
   else text = `${c.name} · ${kindOf(c)} · stopped`;
+  // in the sidebar the switcher above already names the server: say only what it is doing
+  if (flat() && !S.task) text = running() ? (st.state === "starting" ? "Starting…" : st.state === "stopping" ? "Saving and stopping…"
+      : `Running · ${plural(st.players.length, "player")} · up ${fmtUp(Date.now() / 1000 - st.since)}`)
+    : !c ? "Create or import a server to start." : st.state === "crashed" && st.id === c.id ? `Stopped unexpectedly (exit code ${st.exit_code})` : "Stopped";
   if (running()) { label = st.state === "stopping" ? "Force stop" : "Stop"; danger = true; }
   else if (!c) label = "New server";
   const now = "status-text ellipsis " + cls;            // the dot stays put (it is animated), only the words change
@@ -932,10 +1066,11 @@ function updateBar() {
   if (statusMsg.textContent !== text) statusMsg.textContent = text;
   a.textContent = label;
   a.disabled = !!S.task;
-  a.classList.toggle("danger-solid", danger);
+  a.classList.toggle("stop", danger);                   // red words on an outline: there, but not the loudest thing on the page
   a.classList.toggle("primary", !danger);
   $("#task-cancel").hidden = !S.task;
   $("#run-dot").hidden = !running();
+  srvRender();
 }
 setInterval(() => { if (S.status.state === "running" && !S.task) updateBar(); }, 30000);
 
@@ -945,7 +1080,12 @@ async function barAction() {
     if (await confirmBox("Force the server to stop?", "It is still saving. Ending it now can lose the last few minutes of the world.", "Force stop", true)) api("kill_server");
     return;
   }
-  if (running()) { api("stop_server"); return pollSoon(); }
+  if (running()) {
+    const on = S.status.players;                       // nobody is cut off by surprise: name the server and who is on it
+    if (S.status.state === "running" && on.length && !await confirmBox(`Stop ${S.status.name}?`,
+      `${plural(on.length, "player")} ${on.length === 1 ? "is" : "are"} online and will be disconnected: ${on.slice(0, 6).join(", ")}${on.length > 6 ? ` and ${on.length - 6} more` : ""}. The world is saved first.`, "Stop server", true)) return;
+    api("stop_server"); return pollSoon();
+  }
   const c = cur();
   if (!c) { go("servers"); return wzOpen(true); }
   startServer(c.id);
@@ -999,7 +1139,7 @@ function onTask(e) {
     else if (e.result?.imported) { toast("World imported", `${e.result.title} is in this server's folder as ${e.result.imported}. Use Make active to load it the next time the server starts.`, "ok", S.page === "worlds" ? null : { label: "Worlds", fn: () => go("worlds") }, 9000);
       WD.sel = e.result.imported; if (S.page === "worlds") wdOpen(); }
     else if (e.result?.content) { contentDone(e.result); if (S.page === "worlds") wdOpen(); if (S.page === "map") mpOpen(); }
-    else if (e.result?.backup) { if (e.result.copy_error) toast("The backup was made, but its second copy wasn't", e.result.copy_error, "err", null, 10000);
+    else if (e.result?.backup) { HOME.at = 0; if (S.page === "home") renderHome(); if (e.result.copy_error) toast("The backup was made, but its second copy wasn't", e.result.copy_error, "err", null, 10000);
       toast("Backup made", e.result.backup, "ok", S.page === "backups" ? null : { label: "Backups", fn: () => go("backups") }); if (S.page === "backups") bkOpen(); }
     else if (e.result?.restored) { toast("World restored", `${e.result.worlds.join(", ")} · the previous state was backed up first.`, "ok", null, 7000); if (S.page === "backups") bkOpen(); if (S.page === "worlds") wdOpen(); }
     else if (e.result?.exported) toast("Server exported", e.result.exported, "ok", { label: "Show", fn: () => api("open_folder", e.result.exported.replace(/[\\/][^\\/]*$/, "")) }, 9000);
@@ -1024,9 +1164,11 @@ function onState(e) {
   const before = S.status;
   S.status = e;
   if (e.state === "starting" && e.since !== CO.since) { coReset(); CO.since = e.since; }
-  if (before.state === "starting" && e.state === "running") toast(`${e.name} is up`, "Players can join now.", "ok", S.page === "console" ? null : { label: "Console", fn: () => go("console") });
+  // running isn't reachable: say who can join for certain, and where the rest is shown
+  if (before.state === "starting" && e.state === "running") toast(`${e.name} is running`, "Players on this PC and your home network can join. Connect shows whether friends elsewhere can.", "ok",
+    S.page === "connect" ? null : { label: "Join options", fn: () => go("connect") }, 8000);
   if (e.state === "crashed") coCrash(e.id);
-  if (e.state === "starting") $("#co-crash").hidden = true;
+  if (e.state === "starting") { $("#co-crash").hidden = true; if (PR.pendingFor === e.id) PR.pending.clear(); }
   if (e.state === "crashed") toast(`${e.name} stopped unexpectedly`, `Exit code ${e.exit_code}. The console shows why.`, "err", S.page === "console" ? null : { label: "Console", fn: () => go("console") }, 12000);
   if (e.state === "stopped" && before.state === "stopping") toast(`${e.name} ${e.killed ? "was ended" : "stopped"}`, e.killed ? "It didn't get to finish saving." : "The world was saved.", "info", null, 3500);
   updateBar();
@@ -1084,6 +1226,7 @@ function svRender() {
       <span class="badge-s">${esc(kindOf(s))}</span><span class="badge-s">${fmtRam(s.ram_max)}</span></div>`;
   }).join(""));
   svInspector();
+  svCreating();
 }
 function svInspector() {
   const c = cur();
@@ -1116,10 +1259,22 @@ function svSwitchBox() {
   $("#sv-switch-box").hidden = !differs;
   if (differs) $("#sv-switch").textContent = `Install ${ENGINE[e]} ${mc}`;
 }
+// Making a new server takes the whole page: the list and the selected server's inspector step aside, so a name typed
+// for the new one can't land in the old one's fields. Cancel sits at the top, where it stays in view.
+function svCreating() {
+  const on = !$("#sv-form").hidden || !$("#sv-wiz").hidden;
+  $("#page-servers").classList.toggle("creating", on);
+  $("#sv-title").textContent = on ? "New server" : "Your servers";
+  $("#sv-count").hidden = on;
+  $(".sv-tools").hidden = on;                            // also when it sits in the page header
+  $("#sv-create-cancel").hidden = !on || !S.servers.length;
+  $("#insp-toggle").hidden = S.page !== "servers" || on || !cur();
+}
 function svForm(open) {
   $("#sv-form").hidden = !open;
   if (open) $("#sv-wiz").hidden = true;
   $("#sv-empty").hidden = open || S.servers.length > 0;
+  svCreating();
   if (!open) return;
   if (!seg("sv-new-engine")) setSeg("sv-new-engine", "paper");
   $("#sv-new-name").focus();
@@ -1133,10 +1288,13 @@ async function wzOpen(open = true) {
   $("#sv-wiz").hidden = !open;
   if (open) $("#sv-form").hidden = true;
   $("#sv-empty").hidden = open || S.servers.length > 0;
+  svCreating();
   if (!open) return;
+  $("#wz-name").value = "";
   WZ.opts ??= await api("wizard_options");
   $("#wz-styles").innerHTML = WZ.opts.styles.map(s => `<button class="wz-style" data-id="${s.id}"><span class="ht-icon"><svg viewBox="0 0 24 24">${WZ_ICON[s.id] || ""}</svg></span>
-    <span class="ht-text"><b>${esc(s.name)}</b><small class="muted">${esc(s.about)}</small></span></button>`).join("");
+    <span class="ht-text"><b>${esc(s.name)}</b><small class="muted">${esc(s.about)}</small></span>
+    <svg viewBox="0 0 24 24" class="wz-go" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`).join("");
   $(`.seg[data-name="wz-size"]`).innerHTML = WZ.opts.sizes.map(s => `<button data-v="${s.id}">${esc(s.label)}</button>`).join("");
   markSeg("wz-size", "few");
   $("#wz-pl").innerHTML = (WZ.opts.starters || []).map(p => `<button class="chip" data-id="${esc(p.id)}" title="${esc(p.about)}">${esc(p.name)}</button>`).join("");
@@ -1152,7 +1310,11 @@ function wzStep(n) {
 function wzStyle(id) {
   const s = WZ.opts.styles.find(x => x.id === id);
   WZ.style = s;
-  if (!$("#wz-name").value.trim() || WZ.opts.styles.some(x => x.name === $("#wz-name").value)) $("#wz-name").value = s.name;
+  if (!$("#wz-name").value.trim() || WZ.opts.styles.some(x => $("#wz-name").value.startsWith(x.name))) {
+    let name = s.name, n = 2;                           // never the name of a server already in the list
+    while (S.servers.some(x => x.name === name)) name = `${s.name} ${n++}`;
+    $("#wz-name").value = name;
+  }
   $(`.seg[data-name="wz-engine"]`).innerHTML = s.engines.map(e => `<button data-v="${e}">${ENGINE[e]}</button>`).join("");
   $("#wz-engine-label").textContent = id === "modded" ? "Mod loader" : "Engine";
   $("#wz-engine-field").hidden = s.engines.length < 2;
@@ -1175,10 +1337,9 @@ $("#wz-ch").addEventListener("click", e => { const b = e.target.closest(".chip")
 $("#wz-pl").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) b.classList.toggle("on"); });
 $("#wz-styles").addEventListener("click", e => { const b = e.target.closest(".wz-style"); if (b) wzStyle(b.dataset.id); });
 $("#wz-back").addEventListener("click", () => wzStep(WZ.step - 1));
-$("#wz-cancel").addEventListener("click", () => wzOpen(false));
+$("#sv-create-cancel").addEventListener("click", () => { wzOpen(false); svForm(false); });
 $("#wz-manual").addEventListener("click", () => svForm(true));
 $("#sv-guided").addEventListener("click", () => wzOpen(true));
-$("#sv-wizard").addEventListener("click", () => wzOpen($("#sv-wiz").hidden));
 $("#wz-next").addEventListener("click", async () => {
   const a = await wzAnswers();
   if (!a.name) { $("#wz-name").focus(); return toast("Give the server a name", "", "info", null, 2500); }
@@ -1221,9 +1382,12 @@ async function svImportPath(path) {
   await refreshServers();
   toast("Imported", `${got.server.name} · ${kindOf(got.server)}`, "ok");
 }
-$("#sv-import").addEventListener("click", async () => { const f = await api("pick_folder"); if (f) svImportPath(f); });
-$("#sv-new").addEventListener("click", () => $("#sv-wiz").hidden ? svForm($("#sv-form").hidden) : wzOpen(false));
-$("#sv-new-cancel").addEventListener("click", () => svForm(false));
+async function svImportFolder() { const f = await api("pick_folder"); if (f) svImportPath(f); }
+async function svImportZip() { const r = await api("server_import_zip"); if (r.error) toast("Couldn't import", r.error, "err"); else if (!r.cancelled) pollSoon(); }
+$("#sv-import").addEventListener("click", e => popMenu(e.currentTarget, [
+  { label: "A server folder…", sub: "A server you already have on this PC. It stays where it is.", run: svImportFolder },
+  { label: "An exported zip…", sub: "A server exported from CraftKit, on this PC or another.", run: svImportZip }]));
+$("#sv-new").addEventListener("click", () => wzOpen(true));
 $("#sv-new-snap").addEventListener("change", () => svFill($("#sv-new-mc"), seg("sv-new-engine"), $("#sv-new-snap").checked, $("#sv-new-mc").value));
 $("#sv-create").addEventListener("click", async () => {
   const name = $("#sv-new-name").value.trim(), mc = $("#sv-new-mc").value;
@@ -1249,16 +1413,29 @@ $("#sv-update").addEventListener("click", async () => {
   const r = await api("change_engine", c.id, c.engine, c.mc);
   r.error ? toast("Couldn't update", r.error, "err") : pollSoon();
 });
-for (const [id, template] of [["#sv-dup", false], ["#sv-template", true]]) $(id).addEventListener("click", async () => {
+async function svClone(template) {
   const c = cur();
   const name = await promptBox(template ? "Save as a template" : "Duplicate this server", template ? "The copy keeps the engine, settings and mods, without the world or the player lists."
     : "A full copy in its own folder, worlds included. Backups and logs are left out.", `${c.name} ${template ? "template" : "copy"}`, template ? "Save template" : "Duplicate");
   if (!name) return;
   const r = await api("server_clone", c.id, name, template);
   r.error ? toast("Couldn't copy it", r.error, "err") : pollSoon();
-});
-$("#sv-export").addEventListener("click", async () => { const r = await api("server_export", S.current); if (r.error) toast("Couldn't export", r.error, "err"); else if (!r.cancelled) pollSoon(); });
-$("#sv-import-zip").addEventListener("click", async () => { const r = await api("server_import_zip"); if (r.error) toast("Couldn't import", r.error, "err"); else if (!r.cancelled) pollSoon(); });
+}
+async function svExport() { const r = await api("server_export", S.current); if (r.error) toast("Couldn't export", r.error, "err"); else if (!r.cancelled) pollSoon(); }
+async function svRemove() {
+  const c = cur();
+  if (!await confirmBox(`Remove ${c.name} from the list?`, "Its folder, worlds and settings stay on disk exactly as they are. You can import it again later.", "Remove")) return;
+  const r = await api("remove_server", c.id);
+  if (r.error) return toast("Couldn't remove it", r.error, "err");
+  refreshServers();
+}
+$("#sv-more").addEventListener("click", e => popMenu(e.currentTarget, [
+  { label: "Open folder", run: () => api("open_server_folder", S.current) },
+  { label: "Duplicate…", sub: "A full copy, to try changes safely", run: () => svClone(false) },
+  { label: "Save as template…", sub: "Same engine, settings and mods; no world or players", run: () => svClone(true) },
+  { label: "Export zip…", sub: "One zip to move this server to another PC", run: svExport },
+  "-",
+  { label: "Remove from list…", sub: "The folder stays on disk", danger: true, run: svRemove }]));
 $("#sv-max").addEventListener("input", e => { $("#sv-max-val").textContent = fmtRam(+e.target.value); });
 $("#sv-min").addEventListener("input", e => { $("#sv-min-val").textContent = fmtRam(+e.target.value); });
 $("#sv-max").addEventListener("change", e => svSave({ ram_max: +e.target.value, ram_min: Math.min(+$("#sv-min").value, +e.target.value) }));
@@ -1275,14 +1452,6 @@ $("#sv-switch").addEventListener("click", async () => {
   pollSoon();
 });
 $("#sv-relabel").addEventListener("click", async () => { SV.shown = ""; await svSave({ engine: seg("sv-engine"), mc: $("#sv-mc").value }); toast("Label updated", "Nothing was downloaded.", "info", null, 2500); });
-$("#sv-open").addEventListener("click", () => api("open_server_folder", S.current));
-$("#sv-remove").addEventListener("click", async () => {
-  const c = cur();
-  if (!await confirmBox(`Remove ${c.name} from the list?`, "Its folder, worlds and settings stay on disk exactly as they are. You can import it again later.", "Remove")) return;
-  const r = await api("remove_server", c.id);
-  if (r.error) return toast("Couldn't remove it", r.error, "err");
-  refreshServers();
-});
 
 /* ================= Console ================= */
 const CO = { lines: [], filter: "all", re: null, since: 0, hist: [], hi: -1, n: { error: 0, warn: 0 } };
@@ -1460,8 +1629,10 @@ function prRender() {
     : f.kind === "int" ? `<input class="num" type="number" data-k="${f.key}" min="${f.min}" max="${f.max}" value="${esc(val(f))}">`
     : `<input class="set-input" data-k="${f.key}" value="${esc(val(f))}" spellcheck="false">`;
   $("#pr-list").innerHTML = d.fields.map(g => [g.group, g.fields.filter(has)]).filter(g => g[1].length).map(([name, fs]) =>
-    `<div class="card"><h2>${esc(name)}</h2>${fs.map(f => `<div class="set-row"><div><b>${esc(f.label)}</b>${f.help ? `<p class="muted">${esc(f.help)}</p>` : ""}</div>${control(f)}</div>`).join("")}</div>`).join("");
+    `<div class="card"><h2>${esc(name)}</h2>${fs.map(f => `<div class="set-row"><div><b>${esc(f.label)}${PR.pending.has(f.key) ? ` <span class="badge-s warn pr-pending" title="Saved while the server was running: it takes effect at the next start">After restart</span>` : ""}</b>${f.help ? `<p class="muted">${esc(f.help)}</p>` : ""}</div>${control(f)}</div>`).join("")}</div>`).join("");
 }
+// Settings saved while the server runs wait for its next start; a start (or another server) clears the marks.
+PR.pending = new Set();
 $("#pr-list").addEventListener("change", async e => {
   const el = e.target.closest("[data-k]"); if (!el) return;
   let value = el.type === "checkbox" ? el.checked : el.value;
@@ -1472,6 +1643,7 @@ $("#pr-list").addEventListener("change", async e => {
   const r = await api("set_properties", S.current, { [el.dataset.k]: value });
   if (r.error) return toast("Couldn't save", r.error, "err");
   PR.data.values = r.values; PR.data.exists = true;
+  if (r.live) { PR.pending.add(el.dataset.k); PR.pendingFor = S.current; prRender(); }
   toast("Saved", r.live ? "Restart the server for it to take effect." : "", "info", null, r.live ? 3500 : 1500);
 });
 $("#pr-raw-save").addEventListener("click", async () => {
@@ -1555,6 +1727,7 @@ async function plChange(which, name, add) {
     reason = await promptBox(`Ban ${name}?`, "They are removed from the server and can't come back. The reason is shown to them.", "Banned by an operator.", "Ban");
     if (!reason) return;
   }
+  if (which === "ops" && add && !await confirmBox(`Make ${name} an operator?`, `${name} gets full control of the server in game: every command, including giving items, changing game modes, banning players, making other operators and stopping the server. Only do this for someone you trust completely.`, "Make operator")) return;
   const r = await api("player_change", S.current, which, name, add, reason);
   if (r.error) return toast("Couldn't do that", r.error, "err");
   const done = { whitelist: ["Taken off the whitelist", "Added to the whitelist"], ops: ["No longer an operator", "Now an operator"], banned: ["Pardoned", "Banned"] }[which][+add];
@@ -1734,12 +1907,12 @@ const sourceNote = (src, failed = []) => failed.length ? `${failed.map(f => SOUR
   : src === "hangar" ? "PaperMC's own plugin site." : "";
 const notTested = (h, mc) => `Not marked as tested on Minecraft ${mc}${h.tested ? ` (newest listed: ${h.tested})` : ""}.`;
 // site: also say which site a row is from (the All search)
-const hitRow = (h, right, site = false, mc = "") => `<div class="up-row ct-hit" data-id="${esc(h.id)}" data-source="${h.source}" data-title="${esc(h.title)}" title="Click for details">
+const hitRow = (h, right, site = false) => `<div class="up-row ct-hit" data-id="${esc(h.id)}" data-source="${h.source}" data-title="${esc(h.title)}" title="Click for details">
     <span class="ct-icon" ${h.icon ? `style="background-image:url('${esc(encodeURI(h.icon))}')"` : ""}></span>
     <span class="grow"><span class="t ellipsis">${esc(h.title)} <small class="muted">${h.author ? "by " + esc(h.author) : ""}${site ? `${h.author ? " · " : ""}${SOURCE[h.source] || ""}` : ""}</small></span>
       <small class="muted desc" title="${esc(h.description)}">${esc(h.description)}</small>
-      ${h.fits === false ? `<small class="why warn">${esc(notTested(h, mc))}</small>` : ""}</span>
-    <span class="num" title="Downloads">${fmtN(h.downloads)}</span>${right}</div>`;
+</span>
+    <span class="num" title="Downloads from ${esc(SOURCE[h.source] || "its site")}">${fmtN(h.downloads)}<small>downloads</small></span>${right}</div>`;
 // What a search result is, before installing it: the site's own text and what an install would fetch for this server.
 async function hitDetails(h, kindArg, installed) {
   const shown = confirmBox(h.title, h.description || "", installed ? "Installed" : "Install", false, `<div class="ct-detail" id="ct-detail"><p class="muted">Looking it up on ${esc(SOURCE[h.source] || "its site")}…</p></div>`);
@@ -1813,13 +1986,18 @@ function contentPage(pfx, page, kindArg) {
     el("note").textContent = C.error || !C.live ? "" : C.kind === "datapack" ? "The server is running. Press Reload to apply datapack changes without a restart."
       : `The server is running. ${C.kind === "plugin" ? "Plugins" : "Mods"} you add, remove or switch off take effect after a restart.`;
     if (pfx === "dp") el("reload").disabled = !C.live;
+    // The check covers what is installed, and says so: it sits with the Installed list, never beside search results.
     const bad = C.items.filter(i => i.problems.some(p => p.level === "bad")).length, warn = C.items.filter(i => i.problems.length).length - bad;
-    el("health").hidden = !n || !!C.error;
+    el("health").hidden = !n || !!C.error || browse;
     el("health").className = "sh-health " + (bad ? "bad" : warn ? "warn" : "ok");
-    el("health").innerHTML = `<span class="sh-dot"></span><span><b>${bad ? `${plural(bad, noun())} won't work` : warn ? `${plural(warn, noun())} worth a look` : "Everything fits this server"}</b></span>`;
+    el("health").innerHTML = `<span class="sh-dot"></span><span class="grow"><b>${bad ? `${plural(bad, noun())} won't work` : warn ? `${plural(warn, noun())} worth a look` : n === 1 ? `The installed ${noun()} fits` : `All ${n} installed ${noun()}s fit`}</b>
+      <small class="muted">Checked: the ${plural(n, `installed ${noun()}`)} against ${cur() ? esc(kindOf(cur())) : "this server"}.</small></span>`;
     if (browse) {
       const all = seg(`${pfx}-source`) === "all", mc = cur()?.mc || "";
-      paint(el("results"), C.hits.map(h => hitRow(h, got(h) ? `<span class="badge-s ok">Installed</span>` : `<button class="btn sm" data-act="install">Install</button>`, all, mc)).join(""));
+      // a result that doesn't list this Minecraft version is never one click from installing: Review opens its details first
+      paint(el("results"), C.hits.map(h => hitRow(h, got(h) ? `<span class="badge-s ok">Installed</span>`
+        : h.fits === false ? `<span class="badge-s warn" title="${esc(notTested(h, mc))}">Untested on ${esc(mc)}</span><button class="btn sm" data-act="review">Review…</button>`
+        : `<button class="btn sm" data-act="install">Install</button>`, all)).join(""));
       el("more").hidden = !C.more;
       el("empty").hidden = C.hits.length > 0;
       el("empty-text").textContent = C.searched ? "Nothing matches that search for this server's engine and version." : `Search for a ${noun()}, or leave the box empty and press Search to see the most popular ones.`;
@@ -1976,7 +2154,7 @@ function chRender() {
       <label class="toggle" title="${can ? (i.on ? "Take it off this server" : "Put it on this server") : ""}"><input type="checkbox" ${i.on ? "checked" : ""} ${can ? "" : "disabled"}><i></i></label>
       <span class="grow"><span class="t">${esc(i.title)}</span>${i.about ? `<small class="muted">${esc(i.about)}</small>` : ""}
         ${i.how ? `<small class="ch-how">${esc(i.how)}</small>` : ""}${i.warn ? `<small class="why warn">${esc(i.warn)}</small>` : ""}</span>
-      ${i.always ? `<span class="badge-s warn" title="It has no start command: it is active whenever it is on the server">Always on</span>` : ""}
+      ${i.always ? `<span class="badge-s warn" title="It has no start command: it is active whenever it is on the server">Runs whenever on</span>` : ""}
       ${i.needs.map(x => `<span class="badge-s info" title="Downloaded for you when you switch this on">Needs ${esc(x)}</span>`).join("")}</div>`).join(""));
   $("#ch-empty").hidden = n > 0;
   $("#ch-empty-text").textContent = "No challenges in the library yet. Press Add from a folder… and pick the folder that holds your challenge plugins (.jar files). They are copied here, and old ones are brought up to date on the way; your originals aren't changed.";
@@ -2244,7 +2422,7 @@ $("#wd-pg-cancel").addEventListener("click", async () => { const r = await api("
 /* ================= Backups ================= */
 const BK = { data: null };
 async function bkOpen() {
-  if (noServer("#bk-empty", "#bk-empty-text", "back up its worlds")) { BK.data = null; $("#bk-list").innerHTML = ""; $("#bk-count").textContent = ""; return; }
+  if (noServer("#bk-empty", "#bk-empty-text", "back up its worlds")) { BK.data = null; $("#bk-list").innerHTML = ""; $("#bk-count").textContent = ""; $("#bk-first").hidden = true; return; }
   const r = await api("backups_list", S.current);
   if (r.error) return toast("Couldn't read the backups", r.error, "err");
   BK.data = r; bkRender();
@@ -2261,9 +2439,13 @@ function bkRender() {
       <span class="acts"><button class="btn ghost sm" data-act="restore">Restore</button><button class="icon-btn danger" data-act="delete" title="Move to the Recycle Bin">${icon.trash}</button></span>
       ${tag(b)}<span class="num">${fmtSize(b.size)}</span></div>`).join(""));
   $("#bk-empty").hidden = d.items.length > 0;
-  $("#bk-empty-text").textContent = "No backups yet. Back up now, or switch on automatic backups on the right.";
+  $("#bk-first").hidden = d.items.length > 0;
+  $("#bk-empty-text").textContent = "No backups yet. A backup is a zipped copy of this server's worlds that you can go back to. Make the first one now, and switch on automatic backups on the right.";
+  $("#bk-keep-note").textContent = `Counts automatic backups only: when a new one is made, the oldest beyond this number are deleted.${d.every ? "" : " Automatic backups are off, so nothing is deleted now."} Backups you make yourself are never deleted for you.`;
 }
-$("#bk-now").addEventListener("click", async () => { const r = await api("backup_now", S.current); r.error ? toast("Couldn't back up", r.error, "err") : pollSoon(); });
+const bkNow = async () => { const r = await api("backup_now", S.current); r.error ? toast("Couldn't back up", r.error, "err") : pollSoon(); };
+$("#bk-now").addEventListener("click", bkNow);
+$("#bk-first").addEventListener("click", bkNow);
 $("#bk-list").addEventListener("click", async e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const item = BK.data.items.find(x => x.path === b.closest(".bk-row").dataset.path);
@@ -2318,13 +2500,33 @@ function cnRender() {
   const row = (title, addr, sub, extra = "") => `<div class="cn-addr"><div class="grow"><b>${title}</b> ${extra}<p class="muted">${sub}</p></div>
     ${addr ? `<code>${esc(addr)}</code><button class="btn ghost sm" data-copy="${esc(addr)}">Copy</button>` : ""}</div>`;
   const tunnels = Object.values(d.tunnels).filter(t => t.address);
+  const pub = d.public_ip ? d.public_ip + port : "", tested = CN.test && CN.test.addr === pub ? CN.test : null;
+  // Running isn't the same as reachable: say which address a friend elsewhere should get, or why there isn't one yet.
+  // A tunnel is its own way in, whatever the router does.
+  const tname = t => t.kind === "playit" ? "playit.gg" : "ngrok";
+  const out = tunnels.length ? { cls: "ok", head: `Friends outside your home can join through ${tname(tunnels[0])}`, sub: "Send them the tunnel address below.", copy: tunnels[0].address }
+    : tested?.online ? { cls: "ok", head: "Friends outside your home can use your public address", sub: `It answered a test from outside ${fmtWhen(tested.when)}.`, copy: pub }
+    : tested ? { cls: "bad", head: "Friends outside your home can't join yet", sub: `A test from outside got no answer ${fmtWhen(tested.when)}. A tunnel gets around a closed port, a firewall and a provider without a public address.`, act: "Set up outside access" }
+    : !d.looked ? { cls: "", head: "Checking your router…", sub: "" }
+    : !d.router ? { cls: "warn", head: "Outside access is unknown", sub: "The router didn't answer, so CraftKit can't tell whether the port is open.", act: "Set up outside access" }
+    : open ? { cls: "warn", head: "Outside access hasn't been checked", sub: "The port is open on your router. A test from outside shows whether a friend can really reach it.", act: "Check access" }
+    : { cls: "warn", head: "Friends outside your home can't join yet", sub: "The port isn't open on your router and no tunnel is running. Players on your home network can join.", act: "Set up outside access" };
+  $("#cn-outside").className = `sh-health cn-outside ${out.cls}`;
+  $("#cn-outside").innerHTML = `<span class="sh-dot"></span><span class="grow"><b>${esc(out.head)}</b>${out.sub ? `<small class="muted">${esc(out.sub)}</small>` : ""}</span>
+    ${out.copy ? `<button class="btn sm" data-copy="${esc(out.copy)}">Copy join address</button>` : out.act ? `<button class="btn sm" data-outside="1">${esc(out.act)}</button>` : ""}`;
+  const usable = tested ? tested.online : open;
   $("#cn-addresses").innerHTML = row("On this PC", "localhost" + port, "For you, when Minecraft runs on the same computer as the server.")
     + row("On your home network", d.lan_ip + port, "For anyone on the same Wi-Fi or router as this PC.")
-    + row("From anywhere", d.public_ip ? d.public_ip + port : "", !d.looked ? "Asking the router…" : !d.router ? "The router didn't answer, so its public address isn't known. " + esc(d.router_note)
-      : open ? "Friends outside your home use this. The port is open on your router." : "Only works once the port is open on your router (see Port forwarding), or use a tunnel.",
-      d.looked && d.router ? `<span class="badge-s ${open ? "ok" : "warn"}">${open ? "Port open" : "Port closed"}</span>` : "")
-    + (d.ddns.on ? row("With your own name", d.ddns.host + port, "Stays the same when your public address changes. Like the address above, it needs the port open on your router.") : "")
-    + tunnels.map(t => row(`Through ${t.kind === "playit" ? "playit.gg" : "ngrok"}`, t.address, "Works from anywhere, without touching the router.", `<span class="badge-s ok">Tunnel on</span>`)).join("");
+    + row("From outside your home", usable ? pub : "", !d.looked ? "Asking the router…" : !d.router ? "The router didn't answer, so its public address isn't known. " + esc(d.router_note)
+      : open ? `${esc(pub)} · friends outside your home use this. The port is open on your router.` : `${esc(pub || "Your public address")} only works once the port is open on your router (Port forwarding), so it isn't one to send yet.`,
+      d.looked && d.router ? `<span class="badge-s ${open ? "ok" : "warn"}">${open ? "Port open" : "Not usable yet"}</span>` : "")
+    + (d.ddns.on ? row("With your own name", open ? d.ddns.host + port : "", `${open ? "" : esc(d.ddns.host + port) + " · "}Stays the same when your public address changes. Like the address above, it needs the port open on your router.`) : "")
+    + tunnels.map(t => row(`Through ${tname(t)}`, t.address, "Works from anywhere, without touching the router.", `<span class="badge-s ok">Tunnel on</span>`)).join("");
+  $("#cn-test-last").hidden = !tested;
+  if (tested) {
+    $("#cn-test-last").className = `cn-test-last ${tested.online ? "ok" : "bad"}`;
+    $("#cn-test-last").textContent = `Last test, ${fmtWhen(tested.when)}: ${tested.online ? `reachable${tested.version ? " · " + tested.version : ""}` : "no answer"}.`;
+  }
   ddRender();
   const b = $("#cn-upnp");
   b.disabled = !d.looked || !d.router;
@@ -2340,7 +2542,9 @@ function cnRender() {
     const t = d.tunnels[kind], on = ["starting", "claim", "on"].includes(t.state), badge = $(`#cn-${kind}-badge`);
     badge.textContent = { off: "Off", starting: "Starting", claim: "Needs linking", on: "On", error: "Stopped" }[t.state];
     badge.className = "badge-s " + ({ on: "ok", claim: "warn", starting: "run", error: "bad" }[t.state] || "");
-    $(`#cn-${kind}`).textContent = on ? "Stop" : "Start";
+    const needsToken = kind === "ngrok" && !d.has_ngrok_token && !on;
+    $(`#cn-${kind}`).textContent = on ? "Stop" : needsToken ? "Add authtoken…" : "Start";
+    $(`#cn-${kind}`).dataset.setup = needsToken ? "1" : "";
     $(`#cn-${kind}-copy`).hidden = !t.address;
     $(`#cn-${kind}-text`).textContent = t.state === "error" ? t.error
       : t.state === "on" ? `Players join with ${t.address}`
@@ -2353,6 +2557,12 @@ function cnRender() {
 }
 $("#cn-refresh").addEventListener("click", cnOpen);
 $("#cn-addresses").addEventListener("click", e => { const b = e.target.closest("[data-copy]"); if (b) copyText(b.dataset.copy, "Address copied"); });
+$("#cn-outside").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.copy) return copyText(b.dataset.copy, "Join address copied");
+  cnTab(1); $(".pages").scrollTop = 0;                  // Port forwarding: opening the port, the test (which says what it sends where), tunnels after it
+  (CN.data?.forwarded_to === CN.data?.lan_ip ? $("#cn-test") : $("#cn-upnp")).focus();
+});
 $("#cn-upnp").addEventListener("click", async e => {
   const on = e.target.dataset.on === "1", d = CN.data;
   if (on && !await confirmBox(`Open port ${d.port} on your router?`, "Anyone who knows your public address can then reach the Minecraft server on this PC. Switch on the whitelist if only friends should join. CraftKit closes the port again when the server stops.", "Open port")) return;
@@ -2370,11 +2580,13 @@ $("#cn-test").addEventListener("click", async e => {
   const r = await api("reach_test", addr);
   e.target.disabled = false; e.target.textContent = "Run test";
   if (r.error) return toast("The test couldn't run", r.error, "err");
+  CN.test = { addr, online: !!r.online, version: r.version || "", when: Date.now() / 1000 }; cnRender();
   r.online ? toast("Reachable from outside", `${addr} answered${r.version ? " · " + r.version : ""}.`, "ok", null, 8000)
     : toast("Not reachable from outside", "The port is closed, the firewall is blocking Java, or your provider doesn't give you a public address. A tunnel gets around all three.", "err", null, 12000);
 });
 for (const kind of ["playit", "ngrok"]) {
-  $(`#cn-${kind}`).addEventListener("click", async () => {
+  $(`#cn-${kind}`).addEventListener("click", async e => {
+    if (e.currentTarget.dataset.setup) return setShow("#set-ng");
     const on = ["starting", "claim", "on"].includes(CN.data.tunnels[kind].state);
     const r = on ? await api("tunnel_stop", kind) : await api("tunnel_start", kind, S.current);
     if (r.error) return toast("Couldn't start the tunnel", r.error, "err", kind === "ngrok" ? { label: "Settings", fn: () => setShow("#set-ng") } : null);
@@ -2389,7 +2601,9 @@ function ddRender() {
   const d = CN.data?.ddns; if (!d) return;
   $("#dd-on").checked = d.on;
   if (document.activeElement !== $("#dd-name")) $("#dd-name").value = d.name;
-  $("#dd-state").textContent = d.on ? `On. ${d.host} is updated every five minutes while CraftKit is open.` : d.name && d.has_token ? "Off." : "Off. Add your name and token below first.";
+  $("#dd-state").textContent = d.on ? `On. ${d.host} is updated every five minutes while CraftKit is open.` : d.name && d.has_token ? "Off. Switching on sends your public address, name and token to DuckDNS every five minutes."
+    : `Off. Save ${!d.name && !d.has_token ? "your name and token" : !d.name ? "your name" : "your token"} above first.`;
+  $("#dd-on").disabled = !d.on && !(d.name && d.has_token);
   $("#dd-token-note").textContent = d.has_token ? "A token is saved. Paste a new one to replace it." : "Shown at the top of duckdns.org after you sign in. It is kept on this PC and only ever sent to DuckDNS.";
   $("#dd-token-clear").hidden = !d.has_token;
   $("#dd-last").textContent = !d.last.when ? "Not updated yet." : d.last.ok ? `Worked ${fmtWhen(d.last.when)}.` : `Failed ${fmtWhen(d.last.when)}: ${d.last.error}`;

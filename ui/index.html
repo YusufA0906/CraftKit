@@ -23,6 +23,14 @@
       <div class="brand-text"><div class="brand-name">CraftKit</div><div class="brand-sub">Your Minecraft servers</div></div>
       <button class="rail-toggle" id="rail-toggle" title="Collapse the sidebar to icons" aria-label="Collapse the sidebar"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
     </div>
+    <!-- Light and Dark: the selected server, a menu to switch, and the server bar (moved here by placeBar) -->
+    <div class="srv-box" id="srv-box">
+      <button class="srv-switch" id="srv-switch" aria-haspopup="menu" aria-expanded="false" title="Switch server">
+        <span class="srv-dot" id="srv-dot"></span>
+        <span class="srv-text"><b class="ellipsis" id="srv-name">No server yet</b><small class="ellipsis" id="srv-kind"></small></span>
+        <svg viewBox="0 0 24 24" class="chev"><path d="m7 10 5-5 5 5M7 14l5 5 5-5"/></svg>
+      </button>
+    </div>
 
     <div class="nav">
       <button class="nav-item" data-page="home"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg><span>Home</span></button>
@@ -41,6 +49,14 @@
         <button class="nav-item" data-page="props">
           <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
           <span>Properties</span></button>
+        </div></div>
+      </div>
+      <div class="nav-group open" data-group="network">
+        <button class="nav-head" aria-expanded="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>Network</span><svg viewBox="0 0 24 24" class="chev"><path d="m9 6 6 6-6 6"/></svg></button>
+        <div class="nav-sub"><div>
+        <button class="nav-item" data-page="connect">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          <span>Connect</span></button>
         </div></div>
       </div>
       <div class="nav-group open" data-group="content">
@@ -91,14 +107,6 @@
           <span>Backups</span></button>
         </div></div>
       </div>
-      <div class="nav-group open" data-group="network">
-        <button class="nav-head" aria-expanded="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>Network</span><svg viewBox="0 0 24 24" class="chev"><path d="m9 6 6 6-6 6"/></svg></button>
-        <div class="nav-sub"><div>
-        <button class="nav-item" data-page="connect">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-          <span>Connect</span></button>
-        </div></div>
-      </div>
       <div class="nav-group open" data-group="monitor">
         <button class="nav-head" aria-expanded="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg><span>Monitor</span><svg viewBox="0 0 24 24" class="chev"><path d="m9 6 6 6-6 6"/></svg></button>
         <div class="nav-sub"><div>
@@ -121,7 +129,9 @@
           <span>Single player</span></button>
         </div></div>
       </div>
-      <div class="nav-sep"></div>
+    </div>
+    <!-- always in view, below the list that scrolls -->
+    <div class="nav nav-foot">
       <button class="nav-item" data-page="settings">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
         <span>Settings</span></button>
@@ -145,6 +155,7 @@
         <div class="page-icon" id="page-icon"></div>
         <h1 id="page-title">Home</h1>
         <p id="page-sub"></p>
+        <div class="page-acts" id="page-acts"></div>
       </header>
 
       <!-- Home -->
@@ -156,6 +167,14 @@
               <div class="card-head"><h2>Server</h2></div>
               <div id="home-server"></div>
             </div>
+            <div class="card" id="home-join-card" hidden>
+              <div class="card-head"><h2>Join options</h2><button class="btn ghost sm" data-go="connect">Connect</button></div>
+              <div id="home-join"></div>
+            </div>
+            <div class="card" id="home-bk-card" hidden>
+              <div class="card-head"><h2>World backups</h2><button class="btn ghost sm" data-go="backups">Backups</button></div>
+              <div id="home-bk"></div>
+            </div>
           </aside>
         </div>
       </section>
@@ -164,10 +183,11 @@
       <section class="page" id="page-servers">
         <div class="split">
           <div class="card grow">
-            <div class="card-head"><h2>Your servers <span class="muted" id="sv-count"></span></h2>
-              <div class="row gap-s"><button class="btn sm" id="sv-import">Import folder…</button><button class="btn sm" id="sv-import-zip" title="A server exported as a zip, from this PC or another">Import zip…</button><button class="btn sm" id="sv-wizard" title="Pick a play style and get sensible settings">Guided setup</button><button class="btn sm" id="sv-new">New server</button></div></div>
+            <div class="card-head"><h2 class="sv-title"><span id="sv-title">Your servers</span> <span class="muted" id="sv-count"></span></h2>
+              <div class="row gap-s sv-tools" data-head><button class="btn sm" id="sv-import" aria-haspopup="menu" aria-expanded="false">Import<svg viewBox="0 0 24 24" class="chev"><path d="m6 9 6 6 6-6"/></svg></button><button class="btn sm primary" id="sv-new">New server</button></div>
+              <button class="btn ghost sm" id="sv-create-cancel" hidden>Cancel</button></div>
             <div class="sv-form sv-wiz reveal" id="sv-wiz" hidden>
-              <div class="wz-steps" id="wz-steps"><span data-n="1">1 · Play style</span><span data-n="2">2 · Players and version</span><span data-n="3">3 · Check and create</span></div>
+              <div class="wz-steps" id="wz-steps"><span data-n="1">1 · Play style</span><span data-n="2">2 · Name, players and version</span><span data-n="3">3 · Check and create</span></div>
               <div id="wz-1">
                 <div class="wz-styles" id="wz-styles"></div>
               </div>
@@ -187,8 +207,8 @@
                 <div class="wz-sum" id="wz-sum"></div>
                 <small class="muted">Everything here can be changed later on the Servers and Properties pages. Minecraft asks you to agree to its EULA the first time the server starts.</small>
               </div>
-              <div class="row gap-s"><button class="btn ghost" id="wz-back" hidden>Back</button><button class="btn" id="wz-next" hidden>Next</button><button class="btn primary" id="wz-create" hidden>Create server</button>
-                <button class="btn ghost" id="wz-manual">Set it up myself</button><button class="btn ghost" id="wz-cancel">Cancel</button></div>
+              <div class="row gap-s"><button class="btn ghost" id="wz-back" hidden>Back</button><button class="btn primary" id="wz-next" hidden>Next</button><button class="btn primary" id="wz-create" hidden>Create server</button>
+                <button class="btn ghost" id="wz-manual" title="Pick the engine and version yourself, without a play style">Set it up myself</button></div>
             </div>
             <div class="sv-form reveal" id="sv-form" hidden>
               <label class="field"><span>Name</span><input id="sv-new-name" placeholder="Survival with friends" maxlength="60" spellcheck="false"></label>
@@ -197,14 +217,15 @@
               <div class="field"><span>Minecraft version</span>
                 <div class="row gap-s"><select id="sv-new-mc"></select>
                   <label class="toggle"><input type="checkbox" id="sv-new-snap"><i></i><span>Snapshots</span></label></div></div>
-              <div class="row gap-s"><button class="btn" id="sv-create">Create server</button><button class="btn ghost" id="sv-guided">Guided setup</button><button class="btn ghost" id="sv-new-cancel">Cancel</button></div>
+              <div class="row gap-s"><button class="btn primary" id="sv-create">Create server</button><button class="btn ghost" id="sv-guided">Back to guided setup</button></div>
             </div>
             <div class="up-group" id="sv-list"></div>
             <div class="empty" id="sv-empty"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>
               <p>No servers yet. Create a new one, or import the folder of a server you already have.</p></div>
           </div>
           <aside class="card options" id="sv-options" hidden>
-            <h2>Selected server</h2>
+            <div class="card-head sv-insp-head"><h2>Selected server</h2>
+              <button class="btn ghost sm" id="sv-more" aria-haspopup="menu" aria-expanded="false">More<svg viewBox="0 0 24 24" class="chev"><path d="m6 9 6 6 6-6"/></svg></button></div>
             <label class="field"><span>Name</span><input id="sv-name" maxlength="60" spellcheck="false"></label>
             <div class="field"><span>Engine</span><div class="seg" data-name="sv-engine"><button data-v="vanilla">Vanilla</button><button data-v="paper">Paper</button><button data-v="fabric">Fabric</button><button data-v="forge">Forge</button><button data-v="neoforge">NeoForge</button></div></div>
             <div class="field"><span>Minecraft version</span><select id="sv-mc"></select></div>
@@ -215,16 +236,16 @@
             </div>
             <div class="field"><span>Maximum memory <b id="sv-max-val"></b></span><input type="range" id="sv-max" min="512" step="512"></div>
             <div class="field"><span>Starting memory <b id="sv-min-val"></b></span><input type="range" id="sv-min" min="512" step="512"></div>
-            <div class="toggles"><label class="toggle"><input type="checkbox" id="sv-flags"><i></i><span>Optimised Java flags</span></label>
-              <label class="toggle" title="After a crash it starts again in 10 seconds, at most three times in ten minutes"><input type="checkbox" id="sv-auto"><i></i><span>Restart after a crash</span></label></div>
+            <div class="toggles"><label class="toggle" title="After a crash it starts again in 10 seconds, at most three times in ten minutes"><input type="checkbox" id="sv-auto"><i></i><span>Restart after a crash</span></label></div>
             <div class="reveal" id="sv-update-box" hidden><div class="row gap-s"><button class="btn sm" id="sv-update"></button></div>
               <small class="muted">A newer build of this engine for the same Minecraft version. Your worlds are backed up first.</small></div>
-            <label class="field"><span>Extra Java arguments</span><input id="sv-args" placeholder="none" spellcheck="false"></label>
             <div class="note" id="sv-note"></div>
-            <div class="row gap-s sv-acts"><button class="btn sm" id="sv-open">Open folder</button><button class="btn sm" id="sv-dup" title="A full copy, to try changes safely">Duplicate</button>
-              <button class="btn sm" id="sv-template" title="A copy with the same engine, settings and mods, but no world or players">Save as template</button>
-              <button class="btn sm" id="sv-export" title="One zip to move this server to another PC">Export zip…</button>
-              <button class="btn ghost sm danger" id="sv-remove">Remove from list</button></div>
+            <details class="sv-adv" id="sv-adv"><summary>Advanced: Java options</summary>
+              <div class="sv-adv-body">
+                <div class="toggles"><label class="toggle"><input type="checkbox" id="sv-flags"><i></i><span>Optimised Java flags</span></label></div>
+                <small class="muted">Well-known garbage collector settings that smooth out lag spikes. Leave on unless a mod's author says otherwise.</small>
+                <label class="field"><span>Extra Java arguments</span><input id="sv-args" placeholder="none" spellcheck="false"></label>
+              </div></details>
           </aside>
         </div>
       </section>
@@ -239,7 +260,7 @@
             <button class="chip" data-f="chat">Chat</button>
             <button class="chip" data-f="players">Joins &amp; leaves</button>
           </div>
-          <input id="co-regex" class="co-regex" placeholder="Filter with a regex, e.g. Steve|lag" spellcheck="false">
+          <input id="co-regex" class="co-regex" placeholder="Filter lines, e.g. Steve|lag" spellcheck="false">
           <label class="toggle" title="Keep the newest line in view"><input type="checkbox" id="co-follow" checked><i></i><span>Follow</span></label>
           <button class="btn ghost sm" id="co-clear" title="Empties this view. The server's own log files are not touched.">Clear</button>
         </div>
@@ -274,7 +295,7 @@
           </div>
         </div>
         <div class="cf-disk" id="cf-disk" hidden>
-          <div class="card-head"><h2>Disk use <span class="muted" id="cf-disk-total"></span></h2><button class="btn ghost sm" id="cf-disk-refresh">Measure again</button></div>
+          <div class="card-head"><h2>Disk use · server files <span class="muted" id="cf-disk-total"></span></h2><button class="btn ghost sm" id="cf-disk-refresh">Measure again</button></div>
           <div class="cf-diskbar" id="cf-diskbar"></div>
           <p class="muted cn-lead" id="cf-disk-free"></p>
           <div class="up-group" id="cf-disk-rows"></div>
@@ -286,7 +307,7 @@
       <section class="page" id="page-tuning">
         <div class="split">
           <div class="card grow">
-            <div class="card-head"><div class="seg" data-name="tn-preset"><button data-v="small">Up to 5 players</button><button data-v="medium">Up to 20</button><button data-v="large">More than 20</button><button data-v="default">Defaults</button></div>
+            <div class="card-head"><div class="seg" data-name="tn-preset"><button data-v="small">1–5 players</button><button data-v="medium">6–20 players</button><button data-v="large">21+ players</button><button data-v="default">Defaults</button></div>
               <div class="row gap-s"><button class="btn ghost sm" id="tn-undo" hidden>Undo the last change</button><button class="btn sm" id="tn-apply" disabled>Apply</button></div></div>
             <div class="note" id="tn-note"></div>
             <div id="tn-list"></div>
@@ -302,6 +323,7 @@
             <div class="card-head"><h2 id="pr-head">Settings</h2>
               <div class="seg" data-name="pr-view"><button data-v="friendly">Settings</button><button data-v="raw">Raw file</button></div></div>
             <div class="note" id="pr-note"></div>
+            <div class="settings pr-list" id="pr-list"></div>
             <div class="settings pr-list" id="pr-look" hidden>
               <div class="card"><h2>In the server list</h2>
                 <div class="set-row">
@@ -309,9 +331,9 @@
                   <div class="row gap-s"><span class="lk-icon" id="lk-icon"></span><button class="btn sm" id="lk-pick">Choose picture…</button><button class="btn ghost sm" id="lk-remove" hidden>Remove</button></div>
                 </div>
                 <div class="set-row lk-motd-row">
-                  <div><b>Message</b><p class="muted">The two lines under the server's name. Pick a colour or style, then type.</p></div>
+                  <div><b>Message, with colours</b><p class="muted">The two lines under the server's name in players' server lists. It is the same setting as Server message under Basics, with colours and styles: pick one, then type.</p></div>
                   <div class="lk-motd">
-                    <div class="lk-tools"><button class="mc-sw" data-code="0" title="Black"></button><button class="mc-sw" data-code="1" title="Dark blue"></button><button class="mc-sw" data-code="2" title="Dark green"></button><button class="mc-sw" data-code="3" title="Dark aqua"></button><button class="mc-sw" data-code="4" title="Dark red"></button><button class="mc-sw" data-code="5" title="Purple"></button><button class="mc-sw" data-code="6" title="Gold"></button><button class="mc-sw" data-code="7" title="Grey"></button><button class="mc-sw" data-code="8" title="Dark grey"></button><button class="mc-sw" data-code="9" title="Blue"></button><button class="mc-sw" data-code="a" title="Green"></button><button class="mc-sw" data-code="b" title="Aqua"></button><button class="mc-sw" data-code="c" title="Red"></button><button class="mc-sw" data-code="d" title="Pink"></button><button class="mc-sw" data-code="e" title="Yellow"></button><button class="mc-sw" data-code="f" title="White"></button><button class="btn ghost sm" data-code="l" title="Bold"><b>B</b></button><button class="btn ghost sm" data-code="o" title="Italic"><i>I</i></button><button class="btn ghost sm" data-code="n" title="Underline"><u>U</u></button><button class="btn ghost sm" data-code="m" title="Strikethrough"><s>S</s></button><button class="btn ghost sm" data-code="r" title="Back to plain white">Reset</button></div>
+                    <div class="lk-tools"><button class="mc-sw" data-code="0" title="Black"></button><button class="mc-sw" data-code="1" title="Dark blue"></button><button class="mc-sw" data-code="2" title="Dark green"></button><button class="mc-sw" data-code="3" title="Dark aqua"></button><button class="mc-sw" data-code="4" title="Dark red"></button><button class="mc-sw" data-code="5" title="Purple"></button><button class="mc-sw" data-code="6" title="Gold"></button><button class="mc-sw" data-code="7" title="Grey"></button><button class="mc-sw" data-code="8" title="Dark grey"></button><button class="mc-sw" data-code="9" title="Blue"></button><button class="mc-sw" data-code="a" title="Green"></button><button class="mc-sw" data-code="b" title="Aqua"></button><button class="mc-sw" data-code="c" title="Red"></button><button class="mc-sw" data-code="d" title="Pink"></button><button class="mc-sw" data-code="e" title="Yellow"></button><button class="mc-sw" data-code="f" title="White"></button><span class="lk-styles"><button class="btn ghost sm" data-code="l" title="Bold"><b>B</b></button><button class="btn ghost sm" data-code="o" title="Italic"><i>I</i></button><button class="btn ghost sm" data-code="n" title="Underline"><u>U</u></button><button class="btn ghost sm" data-code="m" title="Strikethrough"><s>S</s></button><button class="btn ghost sm" data-code="r" title="Back to plain white">Reset</button></span></div>
                     <textarea id="lk-text" rows="2" spellcheck="false" wrap="off"></textarea>
                     <div class="lk-preview"><span class="lk-icon" id="lk-prev-icon"></span><div><div class="lk-name" id="lk-name"></div><div class="lk-lines" id="lk-lines"></div></div></div>
                     <div class="row gap-s"><button class="btn sm" id="lk-save" disabled>Save message</button></div>
@@ -352,7 +374,6 @@
                 </div>
               </div>
             </div>
-            <div class="settings pr-list" id="pr-list"></div>
             <div id="pr-raw-box" hidden>
               <textarea id="pr-raw" class="pr-raw" spellcheck="false"></textarea>
               <div class="row gap-s pr-raw-acts"><button class="btn" id="pr-raw-save">Save file</button><button class="btn ghost" id="pr-raw-reset">Undo changes</button></div>
@@ -368,7 +389,7 @@
         <div class="split">
           <div class="card grow">
             <div class="card-head"><div class="seg" data-name="ct-view"><button data-v="installed">Installed</button><button data-v="browse">Browse</button></div>
-              <div class="row gap-s"><span class="muted" id="ct-count"></span><button class="btn sm" id="ct-update-all" hidden></button><button class="btn sm" id="ct-add">Add files…</button></div></div>
+              <div class="row gap-s"><span class="muted" id="ct-count"></span><span class="row gap-s" data-head><button class="btn sm" id="ct-update-all" hidden></button><button class="btn sm" id="ct-add">Add files…</button></span></div></div>
             <div class="note" id="ct-note"></div>
             <div id="ct-browse" hidden>
               <div class="searchbar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="ct-q" spellcheck="false" autocomplete="off"><button class="btn" id="ct-go">Search</button></div>
@@ -404,7 +425,7 @@
         <div class="split">
           <div class="card grow">
             <div class="card-head"><div class="seg" data-name="dp-view"><button data-v="installed">Installed</button><button data-v="browse">Browse</button></div>
-              <div class="row gap-s"><span class="muted" id="dp-count"></span><button class="btn sm" id="dp-update-all" hidden></button><button class="btn sm" id="dp-add">Add files…</button></div></div>
+              <div class="row gap-s"><span class="muted" id="dp-count"></span><span class="row gap-s" data-head><button class="btn sm" id="dp-update-all" hidden></button><button class="btn sm" id="dp-add">Add files…</button></span></div></div>
             <div class="note" id="dp-note"></div>
             <div id="dp-browse" hidden>
               <div class="searchbar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="dp-q" spellcheck="false" autocomplete="off"><button class="btn" id="dp-go">Search</button></div>
@@ -417,11 +438,11 @@
           <aside class="card options">
             <div class="field"><span>Search in</span><div class="seg" data-name="dp-source"><button data-v="modrinth">Modrinth</button><button data-v="curseforge">CurseForge</button></div>
               <small class="muted" id="dp-source-note"></small></div>
-            <div class="field"><span>Install from a link</span><input id="dp-url" placeholder="Paste a Modrinth or Spigot link" spellcheck="false" autocomplete="off">
+            <div class="field"><span>Install from a link</span><input id="dp-url" placeholder="Paste a Modrinth datapack link" spellcheck="false" autocomplete="off">
               <div class="row gap-s"><button class="btn sm" id="dp-url-go">Install</button></div></div>
             <div class="sh-health" id="dp-health" hidden></div>
             <div class="row gap-s"><button class="btn sm" id="dp-recheck">Check again</button><button class="btn sm" id="dp-reload" title="Reloads every datapack without restarting. Only while the server runs.">Reload</button><button class="btn ghost sm" id="dp-folder">Open folder</button></div>
-            <small class="muted">You can also drop .jar and .zip files anywhere on this page.</small>
+            <small class="muted">You can also drop datapack .zip files anywhere on this page.</small>
           </aside>
         </div>
       </section>
@@ -458,7 +479,9 @@
               <span class="muted" id="pl-count"></span></div>
             <div class="searchbar pl-add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
               <input id="pl-name" placeholder="Player name" maxlength="16" spellcheck="false" autocomplete="off">
-              <button class="btn sm" data-add="whitelist">Whitelist</button><button class="btn sm" data-add="ops">Make operator</button><button class="btn sm danger" data-add="banned">Ban</button></div>
+              <button class="btn sm primary" data-add="whitelist" title="Lets them join while Whitelist only is on">Add to whitelist</button>
+              <span class="pl-sep" aria-hidden="true"></span>
+              <button class="btn ghost sm" data-add="ops" title="Full control in game: every command, including /stop and /ban">Make operator…</button><button class="btn ghost sm danger" data-add="banned" title="Keeps them out until you pardon them">Ban…</button></div>
             <div class="up-group" id="pl-list"></div>
             <div class="empty" id="pl-empty"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/></svg><p id="pl-empty-text"></p></div>
           </div>
@@ -535,7 +558,7 @@
         <div class="split">
           <div class="card grow">
             <div class="card-head"><h2>Worlds <span class="muted" id="wd-count"></span></h2>
-              <div class="row gap-s"><button class="btn ghost sm" id="wd-imp">Import</button><button class="btn sm" id="wd-new">New world</button></div></div>
+              <div class="row gap-s" data-head><button class="btn ghost sm" id="wd-imp">Import</button><button class="btn sm" id="wd-new">New world</button></div></div>
             <div class="note" id="wd-note"></div>
             <div class="sv-form wd-import reveal" id="wd-import" hidden>
               <p class="muted" id="wd-imp-text"></p>
@@ -596,17 +619,18 @@
       <section class="page" id="page-backups">
         <div class="split">
           <div class="card grow">
-            <div class="card-head"><h2>Backups <span class="muted" id="bk-count"></span></h2><button class="btn sm" id="bk-now">Back up now</button></div>
+            <div class="card-head"><h2>Backups <span class="muted" id="bk-count"></span></h2><button class="btn sm" id="bk-now" data-head>Back up now</button></div>
             <div class="note" id="bk-note"></div>
             <div class="up-group" id="bk-list"></div>
-            <div class="empty" id="bk-empty"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/><path d="M12 8v4.5l3 1.5"/></svg><p id="bk-empty-text"></p></div>
+            <div class="empty" id="bk-empty"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/><path d="M12 8v4.5l3 1.5"/></svg><p id="bk-empty-text"></p>
+              <div class="center"><button class="btn primary" id="bk-first" hidden>Create first backup</button></div></div>
           </div>
           <aside class="card options">
             <div class="field"><span>Back up automatically</span>
               <select id="bk-every"><option value="0">Off</option><option value="30">Every 30 minutes</option><option value="60">Every hour</option><option value="180">Every 3 hours</option><option value="360">Every 6 hours</option><option value="720">Every 12 hours</option><option value="1440">Once a day</option></select>
               <small class="muted">Only while the server is running, since a stopped world doesn't change.</small></div>
             <div class="field"><span>Keep the newest <b id="bk-keep-val"></b></span><input type="range" id="bk-keep" min="2" max="50" value="10">
-              <small class="muted">Older automatic backups are deleted. Backups you make yourself are never deleted for you.</small></div>
+              <small class="muted" id="bk-keep-note">Counts automatic backups only: when a new one is made, the oldest beyond this number are deleted. Backups you make yourself are never deleted for you.</small></div>
             <div class="field"><span>Also copy every backup to</span><small class="muted bk-copy" id="bk-copy"></small>
               <div class="row gap-s"><button class="btn sm" id="bk-copy-choose">Choose folder…</button><button class="btn ghost sm" id="bk-copy-clear" hidden>Stop copying</button></div>
               <small class="muted">Another drive, or a folder that OneDrive or Google Drive syncs, so a dead disk doesn't take the world with it.</small></div>
@@ -623,6 +647,7 @@
           <div class="card">
             <div class="card-head"><h2>Addresses</h2><button class="btn ghost sm" id="cn-refresh">Check again</button></div>
             <div class="note" id="cn-note"></div>
+            <div class="sh-health cn-outside" id="cn-outside"></div>
             <div id="cn-addresses"></div>
           </div>
           <div class="card">
@@ -632,7 +657,8 @@
               <button class="btn sm" id="cn-upnp" disabled>Open port</button>
             </div>
             <div class="set-row">
-              <div><b>Test from outside</b><p class="muted">Asks the public service mcsrvstat.us to connect to your public address, to see what a friend would see. Your address is sent to that service.</p></div>
+              <div><b>Test from outside</b><p class="muted">Asks the public service mcsrvstat.us to connect to your public address, to see what a friend would see. Your address is sent to that service.</p>
+                <p class="cn-test-last" id="cn-test-last" hidden></p></div>
               <button class="btn sm" id="cn-test">Run test</button>
             </div>
           </div>
@@ -650,19 +676,19 @@
           </div>
           <div class="card">
             <h2>Stable address</h2>
-            <p class="muted cn-lead">Your home's public address is a number that your internet provider changes now and then. A free DuckDNS name follows it, so friends keep one address. It still needs the port open on your router (Port forwarding).</p>
+            <p class="muted cn-lead">Your home's public address is a number that your internet provider changes now and then. A free DuckDNS name follows it, so friends keep one address. It still needs the port open on your router (Port forwarding), and it doesn't help with a tunnel.</p>
             <div class="set-row">
-              <div><b>Keep the name up to date</b><p class="muted" id="dd-state"></p></div>
-              <label class="toggle"><input type="checkbox" id="dd-on"><i></i></label>
-            </div>
-            <div class="set-row">
-              <div><b>DuckDNS name</b><p class="muted">The name you made at duckdns.org, without the .duckdns.org ending.</p></div>
+              <div><b>1 · DuckDNS name</b><p class="muted">The name you made at duckdns.org, without the .duckdns.org ending.</p></div>
               <div class="row gap-s"><input id="dd-name" class="set-input" placeholder="myserver" spellcheck="false" autocomplete="off"><button class="btn sm" id="dd-name-save">Save</button></div>
             </div>
             <div class="set-row">
-              <div><b>DuckDNS token</b><p class="muted" id="dd-token-note"></p></div>
+              <div><b>2 · DuckDNS token</b><p class="muted" id="dd-token-note"></p></div>
               <div class="row gap-s"><input id="dd-token" class="set-input" type="password" placeholder="Paste your token" spellcheck="false" autocomplete="off">
                 <button class="btn sm" id="dd-token-save">Save</button><button class="btn ghost sm" id="dd-token-clear" hidden>Remove</button></div>
+            </div>
+            <div class="set-row">
+              <div><b>3 · Keep the name up to date</b><p class="muted" id="dd-state"></p></div>
+              <label class="toggle"><input type="checkbox" id="dd-on"><i></i></label>
             </div>
             <div class="set-row">
               <div><b>Last update</b><p class="muted" id="dd-last"></p></div>
@@ -705,7 +731,7 @@
             <h2>Phone remote</h2>
             <p class="muted cn-lead">A small page for your phone or another PC at home: the server's state, who is online, the console, and Start and Stop.</p>
             <div class="set-row">
-              <div><b>Switch on</b><p class="muted" id="rm-state"></p></div>
+              <div><b>Serve the phone page</b><p class="muted" id="rm-state"></p></div>
               <label class="toggle"><input type="checkbox" id="rm-on"><i></i></label>
             </div>
             <div class="set-row">
@@ -728,9 +754,9 @@
 
           <div class="card">
             <h2>REST API</h2>
-            <p class="muted cn-lead">Lets a dashboard or script read the server's numbers over HTTP. Read-only: it can't change anything.</p>
+            <p class="muted cn-lead">Lets a dashboard or script read the server's numbers over HTTP: its state, players online, tick speed, memory and CPU. Read-only: it can't send commands, start or stop the server, or change files. Every request needs the token.</p>
             <div class="set-row">
-              <div><b>Switch on</b><p class="muted" id="au-state"></p></div>
+              <div><b>Serve the API</b><p class="muted" id="au-state"></p></div>
               <label class="toggle"><input type="checkbox" id="au-on"><i></i></label>
             </div>
             <div class="set-row">
@@ -785,9 +811,10 @@
       <!-- Single player -->
       <section class="page boxed" id="page-client">
         <div class="note" id="cl-problem"></div>
+        <p class="muted cl-lead">For playing on this PC: a setup installs a mod loader into the Minecraft Launcher here and adds its own profile there. Your servers aren't touched, and other launcher profiles are kept as they were.</p>
         <div class="cl-layout">
           <div class="card-head"><h2>Your setups <span class="muted" id="cl-count"></span></h2>
-            <div class="row gap-s"><button class="btn sm" id="cl-new">New setup</button></div></div>
+            <div class="row gap-s" data-head><button class="btn sm" id="cl-new">New setup</button></div></div>
           <div class="sv-form reveal" id="cl-form" hidden>
             <label class="field"><span>Name</span><input id="cl-name" placeholder="Modded survival" maxlength="60" spellcheck="false"></label>
             <div class="field"><span>Mod loader</span><div class="seg" data-name="cl-loader"><button data-v="fabric">Fabric</button><button data-v="forge">Forge</button><button data-v="neoforge">NeoForge</button></div>
@@ -848,7 +875,7 @@
           <div class="card">
             <h2>Servers</h2>
             <div class="set-row">
-              <div><b>Create new servers in</b><p class="muted ellipsis" id="set-dir"></p></div>
+              <div><b>Create new servers in</b><p class="muted ellipsis" id="set-dir"></p><p class="muted">Only new servers go here. Servers you already have stay where they are.</p></div>
               <div class="row gap-s">
                 <button class="btn sm" id="set-dir-change">Change…</button>
                 <button class="btn ghost sm" id="set-dir-open">Open</button>
@@ -872,7 +899,7 @@
           </div>
 
           <div class="card">
-            <h2>Backup</h2>
+            <h2>Transfer app settings</h2>
             <div class="set-row">
               <div><b>Export settings and server list</b><p class="muted">One zip with CraftKit's settings and its list of servers, to keep safe or take to another PC. The servers' own folders aren't in it: export those one by one on the Servers page.</p>
                 <label class="toggle set-exp-secrets"><input type="checkbox" id="set-exp-secrets"><i></i><span>Include keys, tokens, the phone remote's access code and webhook links</span></label></div>

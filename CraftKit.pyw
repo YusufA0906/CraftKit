@@ -28,7 +28,7 @@ def _window_background(theme):
                 dark = winreg.QueryValueEx(key, "AppsUseLightTheme")[0] == 0
         except Exception:
             dark = False
-    return "#060708" if dark else "#eceef1"          # --canvas in ui/app.css
+    return "#000000" if dark else "#fafbfc"          # --side in ui/app.css (the canvas takes it)
 
 
 def main():

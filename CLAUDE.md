@@ -40,7 +40,11 @@ one `Api` class, and a single-page UI in `ui/` (`index.html`, `app.js`, `app.css
   how Light and Dark look goes there; a change to the base also changes Glass. When a new base rule sets something
   that section also sets with the same weight (a one-class modifier of `.card`, `.btn`, `.up-row`), the section
   wins: name the modifier there too. A page with no split layout is `class="page boxed"` (the page itself is the card).
-- **The bottom bar** is the server bar on every page (`updateBar()`, `barAction()`); pages have no action button.
+- **The server bar** (`#jobbar`: `updateBar()`, `barAction()`) is on every page: at the foot of the page in Glass, and
+  in the sidebar under the server switcher (`#srv-box`, `srvRender()`, `pickServer()`) in Light and Dark, where
+  `placeBar()` moves it. Likewise `headActs()` moves a page's elements marked `data-head` into the page header
+  (`#page-acts`) in Light and Dark, and back for Glass. The nodes move, so their listeners and ids stay. The SaaS
+  layout's rules are the "SaaS frame" section of `app.css`, just before Glass.
 - **Live vs stopped**: many actions work both ways. `Api._live(id)` decides: running means console commands, stopped
   means editing files (`players.change`, `worlds.edit` / `worlds.live_commands`).
 - **Other small servers**: `restapi.py` (read-only numbers, token), `remote.py` (the phone page `ui/remote.html`, access

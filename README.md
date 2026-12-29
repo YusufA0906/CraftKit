@@ -31,31 +31,33 @@ says that a rebuild is needed.
 
 | Folder | Page | What it does |
 |---|---|---|
-| Server | Servers | Create a server (Vanilla, Paper, Fabric, Forge, NeoForge; any Minecraft version the engine supports) by hand or through the guided setup (pick a play style and how many will play; it sets memory and `server.properties`, can add a few well-known plugins to a Paper server, and opens by itself on the first run; the Guided setup button above the list brings it back after Cancel), or import a folder or an exported zip. Switch engine or version, update to a newer build, set memory and Java flags, restart after a crash, duplicate, save as a template, export as a zip. |
-| | Console | Live output with coloured levels, filter chips, a regex filter, and a command box with history. After a crash, a card says what went wrong. |
+| Server | Servers | Create a server (Vanilla, Paper, Fabric, Forge, NeoForge; any Minecraft version the engine supports) by hand or through the guided setup (pick a play style and how many will play; it sets memory and `server.properties`, can add a few well-known plugins to a Paper server, and opens by itself on the first run; New server brings it back, in place of the list, with Cancel beside the heading), or import a folder or an exported zip (the Import menu). Switch engine or version, update to a newer build, set memory, restart after a crash; Java flags under Advanced. The More menu beside Selected server: open folder, duplicate, save as a template, export as a zip, remove from list. |
+| | Console | Live output with coloured levels, filter chips, a line filter (regex), and a command box with history. After a crash, a card says what went wrong. |
 | | Files | Three views. Config files: the server's, plugins' and mods' config files, with syntax colours and a check before every save. All files: the whole server folder, one folder at a time, to open text files, rename, delete (Recycle Bin) and make files and folders. Disk use: what each world, the backups, the logs and the rest take, and the free space on the drive. |
-| | Properties | `server.properties` with friendly controls, plus the raw file, the server-list icon and message, and a resource pack: pick a zip and CraftKit serves it while the server runs and fills in the link and checksum. |
-| Content | Mods & Plugins | What is installed and whether it fits the server; search every site at once or one at a time (Modrinth, CurseForge with a key, and on a Paper server SpigotMC and Hangar), a details view before installing, installs with dependencies; updates one by one or all at once, with the number waiting shown in the sidebar; drop files in; install from a link. |
+| | Properties | `server.properties` with friendly controls, (Basics and Who can join first; a setting changed while the server runs is marked After restart), plus the raw file, the server-list icon and message, and a resource pack: pick a zip and CraftKit serves it while the server runs and fills in the link and checksum. |
+| Network | Connect | A summary of whether friends outside the home can join (kept apart from whether the server runs) with one next step, addresses to join with (Copy only on one that can work), UPnP port forwarding, an outside reachability test, playit.gg and ngrok tunnels, and a stable address (a DuckDNS name kept pointing at the home's changing public address). |
+| Content | Mods & Plugins | What is installed and whether it fits the server (the check names how many installed files it covered, and sits with the Installed list only; a search result that doesn't list this Minecraft version shows Untested on … and Review… instead of Install); search every site at once or one at a time (Modrinth, CurseForge with a key, and on a Paper server SpigotMC and Hangar), a details view before installing, installs with dependencies; updates one by one or all at once, with the number waiting shown in the sidebar; drop files in; install from a link. |
 | | Modpacks | Turn a Modrinth `.mrpack` or CurseForge `.zip` pack into a new server, and update that server to a newer version of its pack later (worlds backed up first, your own changes kept). |
 | | Datapacks | The active world's datapacks, with reload. |
 | | Challenges | A library of challenge-game plugins (Manhunt, Death Swap, Block Shuffle and twenty more from the owner's folder, plus four written for CraftKit: Shared health, Inventory shuffle, Rising lava and Rule roulette), each with what it does and its commands, switched on and off per Paper server. Add from a folder copies your own jars into the library and brings old ones up to date on the way. The guided setup has a Challenges and Manhunt style that makes a server with the ones you tick. |
-| Players | Players | Everyone seen, whitelist, operators, bans, kick, and for players who are online: game mode, teleport, give an item, private message. |
+| Players | Players | Everyone seen, whitelist, operators (made only after a dialog that says what an operator can do), bans, kick, and for players who are online: game mode, teleport, give an item, private message. |
 | | Stats | Play time, deaths, kills, blocks mined, distance and advancements per player. |
 | | History | Chat, joins and leaves from the server's past log files, searchable, by player and by day. |
 | | Inventories | Edit an offline player's items, ender chest, position and level. |
 | Worlds | Worlds | Pick the active world, make and delete worlds, import a single-player world (from the launcher's saves, a folder or a zip), game rules, spawn point, pre-generation (Chunky), extra worlds (Multiverse-Core on Paper), trimming chunks nobody used. |
 | | Map | A live 3D map of the world (BlueMap), inside CraftKit and in any browser at home. |
-| | Backups | Zip the worlds now or on a schedule, prune old automatic ones, restore, and copy every backup to a second place. |
-| Network | Connect | Addresses to join with, UPnP port forwarding, an outside reachability test, playit.gg and ngrok tunnels, and a stable address (a DuckDNS name kept pointing at the home's changing public address). |
+| | Backups | Zip the worlds now or on a schedule (Create first backup while there are none), prune old automatic ones, restore, and copy every backup to a second place. |
 | Monitor | Performance | TPS, time per tick, processor, memory, players, with small graphs. Find lag: a one-minute spark profile plus chunk and entity counts. |
 | | Tuning | Presets of well-known performance settings, each explained, applied row by row and undoable. |
 | | Automation | A phone remote (a page for your home network, which can also be opened to the outside through an ngrok tunnel), a read-only REST API, webhooks, and alerts (slow ticks, the PC's memory nearly full, the disk running out, no backup lately) as a message, a Windows notification and a webhook event. |
 | Your game | Single player | Install Fabric, Forge or NeoForge for your own game: pick the loader and Minecraft version, optionally a game folder of its own (mods, saves and settings kept apart from the normal game), and get an entry in the Minecraft Launcher that is ready to play. |
 | | Help | How to use CraftKit and what every page and setting does: a first-server walkthrough, a glossary, one section per page, and where to look when something goes wrong. The list on the left shows one section at a time; its search shows every matching row instead. The `?` button in the top bar and F1 open the section for the page you are on, and Ctrl+K finds help topics. |
 
-Settings also holds Backup: export CraftKit's own settings and server list as one zip (keys and tokens only when asked), and import one.
+Settings also holds Transfer app settings: export CraftKit's own settings and server list as one zip (keys and tokens only when asked), and import one.
 
-The bottom bar is the server bar on every page: Start / Stop and the state. One server runs at a time. Closing the
+Home shows every page as a tile and, for the selected server, Start or Console, its join options (home network address, and whether friends outside can join) and its world backups (the last one, Back up now). With no server it offers New server and Import. In the sidebar, Settings and Help stay at the foot; the list above them scrolls and fades out when there is more below.
+
+Light and Dark are laid out like a SaaS dashboard (Dark is true black): one flat sheet, the selected server at the top of the sidebar with a menu to switch servers from any page, the server bar (Start / Stop, the state, a task's progress) under it, grey icons, and a compact page header with the page's main buttons on the right. Glass keeps the server bar at the foot of the page. With players online, Stop asks first and names them. One server runs at a time. Closing the
 window while a server runs hides CraftKit in the system tray; Quit from the tray saves the world and stops the server.
 
 **From outside the app**: only one CraftKit runs at a time, so starting it again brings the open window to the
@@ -402,6 +404,14 @@ Not tested, because they need things only the owner has or can do:
 - Player stats on real stats files (tested on one made by hand), and trimming a world real players used (the test
   world had no visited chunks, so everything outside the spawn margin went).
 - The phone remote on an actual phone, and the web map from another device.
+- The December 2026 UI pass (after an outside UI audit), in the real window: tested in the browser harness at
+  1240 × 840 in Light, Dark and Glass with the stand-in server and scratch servers (New server and Cancel, the Import
+  and More menus, Advanced, the Connect summary in its states, Home's join and backup cards, Create first backup,
+  the Stop and Make operator dialogs, After restart marks, Untested and Review… on search results). Not tested:
+  the menus and the sidebar's scroll fade in WebView2, and the Connect summary against a real router and tunnel.
+- The SaaS layout for Light and Dark (server switcher, server bar in the sidebar, page-header buttons): checked in the
+  harness at 1240 × 840, including switching theme while a page is open (the bar and buttons move back for Glass).
+  Not tested: the real window, the icon rail at narrow widths beyond a look, and a task's progress line in the sidebar.
 - Tuning presets under real load: they are well-known settings, but their effect here was not measured.
 - The pickers for the icon, export, zip import and the offsite folder (they need the real window).
 - F1 in the real window (WebView2 may keep the key for itself; the top-bar button does the same thing).
