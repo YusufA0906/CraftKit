@@ -2,6 +2,7 @@
 /cache/
 /runtimes/
 /tools/playit.exe
+/tools/ngrok.exe
 
 # Built by build.bat
 /dist/
@@ -23,6 +24,11 @@
 !/challenges/RisingLava.jar
 !/challenges/RuleRoulette.jar
 !/challenges/SharedHealth.jar
+
+# Glass pictures are other people's artwork saved for the owner's own use: not ours to hand out.
+# Without its file a picture shows as plain dark blue. Screenshots of Glass show them too.
+/ui/themes/*
+/screenshots/glass/
 
 __pycache__/
 *.pyc
