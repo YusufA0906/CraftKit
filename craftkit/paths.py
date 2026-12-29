@@ -32,4 +32,4 @@ REGISTRY = HOME / "servers.json"    # the servers CraftKit knows about (its own 
 RUNTIMES = HOME / "runtimes"        # Java runtimes CraftKit downloaded, one folder per major version
 CACHE = HOME / "cache"              # version lists and other things that can be fetched again
 CHALLENGES = HOME / "challenges"    # the library of challenge plugins (craftkit/challenges.py)
-VERSION = "0.1"
+VERSION = "1.0"

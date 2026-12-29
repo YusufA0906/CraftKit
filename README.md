@@ -5,6 +5,8 @@
 Run and manage Minecraft: Java Edition servers from one window on Windows: create a server, start it, let friends
 join, install mods and plugins, manage players and worlds, and keep backups, without touching a config file.
 
+**Website: [yusufa0906.github.io/CraftKit](https://yusufa0906.github.io/CraftKit/)** · **[Download the latest release](https://github.com/YusufA0906/CraftKit/releases/latest)**
+
 ![Home](docs/img/home.webp)
 
 ## Features
