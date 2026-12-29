@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<!-- The README's cover picture (docs/img/cover.png), 1280 x 640, built from the site's own pieces.
+     Render it with:  python tools/cover/render.py  (headless Edge at 2x, so the screenshot shows 1:1) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;800&family=Silkscreen:wght@400;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../docs/style.css">
+<style>
+  html, body { margin: 0; width: 1280px; height: 640px; overflow: hidden; scroll-behavior: auto; }
+  body {
+    position: relative;
+    background:
+      radial-gradient(760px 420px at 76% 62%, color-mix(in srgb, var(--emerald) 26%, transparent), transparent 70%),
+      radial-gradient(1100px 300px at 40% 115%, color-mix(in srgb, var(--emerald) 18%, transparent), transparent 70%),
+      linear-gradient(180deg, var(--night-0) 0%, var(--night-1) 50%, var(--night-2) 100%);
+  }
+  .sky { position: absolute; inset: 0; }
+  .moon { top: 52px; right: 330px; width: 48px; height: 48px; }
+  .moon::before { width: 10px; height: 10px; left: 12px; top: 15px; }
+  .moon::after { width: 7px; height: 7px; left: 28px; top: 28px; }
+
+  .copy { position: absolute; z-index: 2; left: 80px; top: 168px; width: 480px; }
+  .name { display: flex; align-items: center; gap: 20px; }
+  .name img { width: 92px; height: 92px; border-radius: 22px; box-shadow: 0 16px 40px -12px var(--emerald-glow); }
+  .name b { font: 800 82px/1 var(--sans); letter-spacing: -.035em; color: var(--ink); }
+  .cv-tag { margin: 26px 0 0; font: 500 27px/1.3 var(--sans); color: var(--ink-2); letter-spacing: -.01em; }
+  .cv-tag em { font-style: normal; color: var(--emerald-hi); }
+  .chips { display: flex; flex-wrap: nowrap; gap: 6px; margin-top: 30px; }
+  .chips .chip { font-size: 13px; padding: 5px 10px 5px 7px; gap: 6px; }
+  .chips .chip .px { width: 18px; height: 18px; }
+  .cv-foot { margin: 26px 0 0; font-size: 16px; font-weight: 400; color: var(--ink); letter-spacing: .03em; white-space: nowrap; }
+  .cv-foot i { font-style: normal; color: var(--emerald-hi); margin: 0 9px; }
+
+  .shot { position: absolute; z-index: 2; left: 580px; top: 132px; }
+  .shot .glow { inset: -6% -8% -14%; opacity: .6; }
+  .shot .window.big { width: auto; margin: 0; padding: 8px; }
+  .shot .window img { width: 620px; height: 420px; }   /* 1240 x 840 at 2x: one screenshot pixel per image pixel */
+
+  .float { animation: none; zoom: .8; }
+  .c-tps { left: auto; right: -46px; top: -44px; width: 150px; }
+  .c-online { left: -72px; top: auto; bottom: 40px; display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--ink-2); }
+  .c-online b { color: var(--ink); }
+  .c-backup { left: auto; right: -30px; top: auto; bottom: -26px; display: flex; align-items: center; gap: 11px; font-size: 13px; }
+  .c-backup .px { width: 30px; height: 30px; }
+  .c-backup span { display: flex; flex-direction: column; line-height: 1.3; }
+  .c-backup small { color: var(--ink-3); font-size: 11.5px; }
+</style>
+</head>
+<body>
+  <div class="sky" id="sky"><div class="moon"></div></div>
+
+  <div class="copy">
+    <div class="name"><img src="../../ui/icon.png" alt=""><b>CraftKit</b></div>
+    <p class="cv-tag">Your Minecraft server,<br><em>one window.</em></p>
+    <div class="chips">
+      <span class="chip"><i class="px" data-px="grass"></i>Vanilla</span>
+      <span class="chip"><i class="px" data-px="paper"></i>Paper</span>
+      <span class="chip"><i class="px" data-px="fabric"></i>Fabric</span>
+      <span class="chip"><i class="px" data-px="anvil"></i>Forge</span>
+      <span class="chip"><i class="px" data-px="fox"></i>NeoForge</span>
+    </div>
+    <p class="cv-foot pixel">FREE <i>|</i> OPEN SOURCE <i>|</i> WINDOWS 10+</p>
+  </div>
+
+  <div class="shot">
+    <div class="glow"></div>
+    <figure class="window big"><img src="../../docs/img/home.webp" alt=""></figure>
+    <div class="float c-tps">
+      <span class="f-lbl pixel">TPS</span>
+      <b class="f-big">20.0</b>
+      <span class="f-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    </div>
+    <div class="float c-online">
+      <span class="f-heads"><i class="px" data-px="head"></i><i class="px" data-px="head2"></i><i class="px" data-px="head3"></i></span>
+      <span><b>3 players</b> online</span>
+    </div>
+    <div class="float c-backup">
+      <i class="px" data-px="chest"></i>
+      <span><b>Backup done</b><small>worlds zipped · 41 MB</small></span>
+    </div>
+  </div>
+
+  <!-- the site's script draws the pixel icons and the stars; the parts for the site's own sections find nothing here -->
+  <script src="../../docs/site.js"></script>
+  <script>
+    // no stars behind the words: between letters they read as specks
+    const box = document.querySelector(".copy").getBoundingClientRect();
+    document.querySelectorAll(".star").forEach(s => {
+      const r = s.getBoundingClientRect();
+      if (r.right > box.left - 24 && r.left < box.right + 24 && r.bottom > box.top - 24 && r.top < box.bottom + 24) s.remove();
+    });
+  </script>
+</body>
+</html>

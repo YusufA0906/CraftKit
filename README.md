@@ -7,7 +7,7 @@ join, install mods and plugins, manage players and worlds, and keep backups, wit
 
 **Website: [yusufa0906.github.io/CraftKit](https://yusufa0906.github.io/CraftKit/)** · **[Download the latest release](https://github.com/YusufA0906/CraftKit/releases/latest)**
 
-![Home](docs/img/home.webp)
+![CraftKit: your Minecraft server, one window](docs/img/cover.png)
 
 ## Features
 

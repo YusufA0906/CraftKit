@@ -7,7 +7,8 @@ CraftKit.pyw        launcher (one instance, window, tray, clean shutdown)
 craftkit/           Python package
 ui/                 index.html, app.js, app.css, icon; help.js is the Help page's text; remote.html is the phone remote;
                     themes/ holds the Glass theme's pictures
-tools/              build_exe.py, build_challenges.py, shortcuts.py, make_icon.py; playit.exe and ngrok.exe on first use
+tools/              build_exe.py, build_challenges.py, shortcuts.py, make_icon.py; playit.exe and ngrok.exe on first use;
+                    cover/ is the README's cover picture (cover.html, drawn into docs/img/cover.png by render.py)
 challenges/         the challenge library (jars); challenges-src/ is the source of CraftKit's own four
 servers/            default home for servers CraftKit creates (changeable in Settings)
 runtimes/           Java runtimes, one folder per major version
