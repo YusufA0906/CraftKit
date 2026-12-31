@@ -42,7 +42,7 @@ Light, Dark and Glass themes; Ctrl+K finds any page, setting or help topic; F1 o
 
 ## Download challenge plugins
 
-These four plugins come with CraftKit. You can also run them on a standalone Paper server (Minecraft 1.20.5 or newer).
+Choose from 27 individual JARs. The first four come with CraftKit and also run on standalone Paper servers (Minecraft 1.20.5 or newer).
 
 | Plugin | How to play | Start command | Download |
 | --- | --- | --- | --- |
@@ -54,7 +54,49 @@ These four plugins come with CraftKit. You can also run them on a standalone Pap
 In CraftKit, enable the game under **Challenges**. For a manual install, stop the server, place the downloaded
 JAR in its `plugins/` folder, then start the server. Run the command above as a server operator.
 
-[Browse the plugin source](challenges-src/)
+[Browse the source for the four built-in games](challenges-src/)
+
+Try these plugins on a spare Paper server and back up your worlds first. Some games change terrain or start as soon as the server loads.
+
+### Player challenges
+
+| Plugin | Getting started | Download |
+| --- | --- | --- |
+| Manhunt | `/hunter add <name>` | [ManHunt.jar](https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/ManHunt.jar) |
+| Assassin Hunt | `/assassin add <name>` | [AssassinHunt.jar](https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/AssassinHunt.jar) |
+| Ultimate Tag | `/ultimatetag add <player 1> <player 2>`<br>`/ultimatetag start <hunter>`<br>**Requires Paper 1.21 or newer.** | [UltimateTag.jar](https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/UltimateTag.jar) |
+| Death Swap | `/deathswap add <player 1> <player 2>`<br>`/deathswap start` | [DeathSwap.jar](https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/DeathSwap.jar) |
+| Block Shuffle | `/blockshuffle start` | [BlockShuffle.jar](https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/BlockShuffle.jar) |
+| Three players, one body | `/siamesetrios add <mover> <breaker> <attacker>` | [SiameseTrios.jar](https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/SiameseTrios.jar) |
+| One on top of the other | `/butontop add <lower player> <upper player>` | [MinecraftButOnTop.jar](https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/MinecraftButOnTop.jar) |
+| World controller | `/controller add <name>`<br>**Requires LibsDisguises and PacketEvents.** | [WorldContoller.jar](https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/WorldContoller.jar) |
+| Ender Dragon battle | `/enderdragonbattle set <player>`<br>**Requires LibsDisguises and PacketEvents.** | [EnderdragonBattle.jar](https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/EnderdragonBattle.jar) |
+
+### Movement and drops
+
+| Plugin | Getting started | Download |
+| --- | --- | --- |
+| Always flying | `/alwaysflying` | [MinecraftAlwaysFlying.jar](https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/MinecraftAlwaysFlying.jar) |
+| Forcefield | `/forcefield start` | [MinecraftForcefield.jar](https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/MinecraftForcefield.jar) |
+| Speedster | `/speed start` | [SpeedsterMinecraft.jar](https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/SpeedsterMinecraft.jar) |
+| Gravity flipper | `/gravity start` | [GravityFlipper.jar](https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/GravityFlipper.jar) |
+| Random drops | **Active on install.** | [ItemDropRandomizer.jar](https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/ItemDropRandomizer.jar) |
+| Drop multiplier | `/count <amount>`<br>**Active on install.** | [DropMultiplier.jar](https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/DropMultiplier.jar) |
+
+### World challenges
+
+| Plugin | Getting started | Download |
+| --- | --- | --- |
+| Gravity blocks | `/gravityblocks start` | [GravityBlocks.jar](https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/GravityBlocks.jar) |
+| Lava rain | `/lavarain start`<br>**Lava can permanently change the world.** | [LavaRain.jar](https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/LavaRain.jar) |
+| Black hole | `/blackhole start [size]`<br>**The black hole destroys terrain.** | [MinecraftBlackhole.jar](https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/MinecraftBlackhole.jar) |
+| Random block look | `/randomblocklook start` | [RandomBlockLook.jar](https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/RandomBlockLook.jar) |
+| Tornados | `/tornado spawn` | [Tornados.jar](https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/Tornados.jar) |
+| Zombie apocalypse | **Active on install.** | [ZombieApocalypse.jar](https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/ZombieApocalypse.jar) |
+| World changer | `/worldchanger generate <how many>`<br>`/worldchanger start`<br>**The clearworlds command deletes the extra worlds this plugin creates.** | [WorldChanger.jar](https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/WorldChanger.jar) |
+| Nether only | **Use a disposable server. The /reset command deletes its worlds.** | [NetherOnly.jar](https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/NetherOnly.jar) |
+
+These additional downloads include compatibility patches. Ultimate Tag uses the me.yusufali package. Tornados credits Sprock. The other 21 plugins use the georgenotfound package.
 
 ## Setup
 

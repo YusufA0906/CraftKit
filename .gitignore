@@ -18,7 +18,7 @@
 /settings.json
 /backups/
 
-# The owner's challenge jars are not ours to hand out; CraftKit's own four are built from challenges-src/
+# Keep local imports private. Approved downloads live in challenges/community/.
 /challenges/*.jar
 !/challenges/InventoryShuffle.jar
 !/challenges/RisingLava.jar
