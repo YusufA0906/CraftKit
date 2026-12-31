@@ -1,0 +1,52 @@
+.plugins {
+  color-scheme: dark;
+  background: radial-gradient(ellipse 850px 420px at 30% 0, #0a2830, transparent), var(--night-0);
+}
+.catalog { max-width: 1024px; padding: calc(var(--nav-h) + 54px) 0 72px; }
+.catalog h1 { font-size: clamp(38px, 5vw, 54px); }
+.intro { color: var(--ink-2); margin: 12px 0 6px; font-size: 17px; }
+.catalog summary { cursor: pointer; width: fit-content; font-size: 13px; font-weight: 600; color: var(--emerald-hi); }
+.catalog summary:hover { text-decoration: underline; }
+.install summary { font-size: 14px; padding-block: 4px; }
+.install p { color: var(--ink-2); max-width: 75ch; font-size: 15px; }
+.filters { margin-top: 28px; display: flex; gap: 12px; }
+.no-js .filters, .no-js .plugin-icon { display: none; }
+.filters label { position: relative; flex: 1; }
+.filters svg { width: 19px; height: 19px; position: absolute; top: 14px; left: 16px; stroke: var(--ink-2); fill: none; stroke-width: 2; }
+.filters input, .filters select {
+  background: #10192b; border: 1px solid #30405a; border-radius: 10px; height: 48px;
+  color: inherit; padding: 0 14px; font: 15px var(--sans);
+}
+.filters input { width: 100%; padding-left: 46px; }
+.filters input::placeholder { color: var(--ink-2); }
+.filters select { cursor: pointer; min-width: 220px; }
+.catalog :focus-visible { outline: 2px solid var(--emerald-hi); outline-offset: 3px; }
+.result-bar { display: flex; justify-content: space-between; padding: 19px 0 12px; color: var(--ink-2); font-size: 14px; }
+#reset { background: none; color: var(--emerald-hi); border: none; cursor: pointer; font: inherit; }
+#empty { text-align: center; padding: 40px 0; }
+.plugin-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid #22304a; }
+.plugin-list li:not([hidden]) {
+  display: flex; align-items: flex-start; gap: 20px; padding: 22px 4px; border-bottom: 1px solid #22304a;
+}
+.plugin-icon { background: #111c31; box-shadow: inset 0 0 0 1px #273553; padding: 11px; border-radius: 12px; display: flex; }
+.plugin-icon .px { width: 36px; height: 36px; }
+.plugin-info { flex: 1; min-width: 0; }
+.plugin-info h2 { text-align: left; font-size: 19px; line-height: 1.3; letter-spacing: -.01em; color: var(--ink); }
+.plugin-info p { margin: 5px 0 7px; color: var(--ink-2); font-size: 15px; }
+.plugin-info .warning { color: #ffcc82; font-size: 14px; }
+.instructions { margin-top: 10px; padding: 10px 14px; background: #10192b; border-radius: 9px; }
+.instructions p { margin: 0; font-size: 14px; }
+.instructions code { display: block; margin-top: 6px; color: var(--emerald-hi); overflow-wrap: anywhere; font-size: 13px; }
+.plugin-list .btn { padding: 12px 17px; font-size: 14px; margin-top: 12px; box-shadow: inset 0 -3px 0 #047857; }
+.plugin-list .btn svg { fill: currentColor; }
+.credits { margin: 32px 0 0; font-size: 13px; color: var(--ink-2); }
+@media (max-width: 680px) {
+  .catalog { padding-top: calc(var(--nav-h) + 32px); }
+  .filters { flex-direction: column; }
+  .filters input, .filters select { font-size: 16px; }
+  .plugin-list li:not([hidden]) { display: grid; grid-template-columns: auto 1fr; gap: 12px; }
+  .plugin-icon { padding: 8px; }
+  .plugin-icon .px { width: 24px; height: 24px; }
+  .plugin-list .btn { grid-column: 2; justify-self: start; margin: 0; }
+  .plugin-info summary { padding-block: 5px; }
+}

@@ -2,6 +2,9 @@
 <html lang="en" class="no-js">
 <head>
 <meta charset="utf-8">
+<script>
+  if (["#challenges", "#more-plugins"].includes(location.hash)) location.replace("plugins.html");
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CraftKit: your Minecraft server in one window</title>
 <meta name="description" content="CraftKit is a free Windows app that creates, runs and shares Minecraft: Java Edition servers. Mods, backups, players and port forwarding, without a terminal.">
@@ -20,14 +23,14 @@
 <header class="nav" id="nav">
   <div class="nav-in">
     <a class="brand" href="#top"><img src="img/icon.png" alt="" width="28" height="28"><span>CraftKit</span></a>
-    <nav class="nav-links" aria-label="Sections">
+    <nav class="nav-links" aria-label="Main">
       <a href="#features">Features</a>
       <a href="#tour">Tour</a>
       <a href="#sources">Mods</a>
-      <a href="#challenges">Challenges</a>
+      <a href="plugins.html">Plugins</a>
       <a href="#faq">FAQ</a>
     </nav>
-    <a class="btn-gh" href="https://github.com/YusufA0906/CraftKit" data-tip="Star CraftKit on GitHub" data-tip-at="below">
+    <a class="btn-gh" aria-label="CraftKit on GitHub" href="https://github.com/YusufA0906/CraftKit" data-tip="Star CraftKit on GitHub" data-tip-at="below">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
       <span>GitHub</span>
     </a>
@@ -186,172 +189,6 @@
   </div>
 </section>
 
-<!-- ============ CHALLENGES (night) ============ -->
-<section class="night band" id="challenges">
-  <div class="wrap">
-    <div class="cluster reveal" aria-hidden="true"><i class="px" data-px="heart"></i><i class="px" data-px="lava"></i><i class="px" data-px="die"></i></div>
-    <h2 class="reveal">Download challenge plugins</h2>
-    <p class="sub reveal">Choose from 27 plugins for Paper. <a href="#more-plugins">Jump to the 23 additional games</a>. The first four come with CraftKit and run on Minecraft 1.20.5 or newer.</p>
-
-    <div class="grid2">
-      <article class="ch reveal">
-        <header><span class="ic"><i class="px" data-px="heart"></i></span><h3>Shared health</h3></header>
-        <p>Everyone shares one health and hunger bar: what hurts, heals or feeds one player does the same to all, and one death kills everyone.</p>
-        <code class="cmd">/sharedhealth start · /sharedhealth stop</code>
-        <a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/SharedHealth.jar" aria-label="Download Shared health JAR">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h2v7l2.5-2.5L13 7l-5 5-5-5 1.5-1.5L7 8zM2 13h12v2H2z"/></svg>
-          Download JAR
-        </a>
-      </article>
-      <article class="ch reveal">
-        <header><span class="ic"><i class="px" data-px="slots"></i></span><h3>Inventory shuffle</h3></header>
-        <p>Every few minutes each player's whole inventory, armour included, goes to another player. Alone, your slots are scrambled instead.</p>
-        <code class="cmd">/invshuffle start [seconds] · /invshuffle now</code>
-        <a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/InventoryShuffle.jar" aria-label="Download Inventory shuffle JAR">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h2v7l2.5-2.5L13 7l-5 5-5-5 1.5-1.5L7 8zM2 13h12v2H2z"/></svg>
-          Download JAR
-        </a>
-      </article>
-      <article class="ch reveal">
-        <header><span class="ic"><i class="px" data-px="lava"></i></span><h3>Rising lava</h3></header>
-        <p>Lava rises around every player. The last survivor wins. Use a spare world because the lava stays after the game ends.</p>
-        <code class="cmd">/risinglava start [seconds per layer]</code>
-        <a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/RisingLava.jar" aria-label="Download Rising lava JAR">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h2v7l2.5-2.5L13 7l-5 5-5-5 1.5-1.5L7 8zM2 13h12v2H2z"/></svg>
-          Download JAR
-        </a>
-      </article>
-      <article class="ch reveal">
-        <header><span class="ic"><i class="px" data-px="die"></i></span><h3>Rule roulette</h3></header>
-        <p>Every few minutes a new rule is drawn: no jumping, don't touch grass, keep moving and more. Breaking it costs two hearts.</p>
-        <code class="cmd">/roulette start [minutes] · /roulette skip</code>
-        <a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/RuleRoulette.jar" aria-label="Download Rule roulette JAR">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h2v7l2.5-2.5L13 7l-5 5-5-5 1.5-1.5L7 8zM2 13h12v2H2z"/></svg>
-          Download JAR
-        </a>
-      </article>
-    </div>
-
-    <div class="pill-note reveal">
-      <i class="px" data-px="crate"></i>
-      <span>Stop your server, put the JAR in <code>plugins/</code>, then start the server. Run the command as an operator.</span>
-      <a class="btn btn-small" href="https://github.com/YusufA0906/CraftKit/tree/main/challenges-src">Built-in game source</a>
-    </div>
-
-    <h3 class="more-plugins" id="more-plugins">More challenge plugins</h3>
-    <p class="sub">Try these plugins on a spare Paper server and back up your worlds first. Some games change terrain or start as soon as the server loads.</p>
-    <details class="plugin-group" open><summary>Player challenges <span>9 plugins</span></summary>
-      <article><div><h4>Manhunt</h4>
-        <p>One player runs, the others hunt. Each hunter gets a compass that automatically tracks the nearest runner.</p>
-        <code>/hunter add &lt;name&gt;</code>
-      </div><a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/ManHunt.jar" aria-label="Download Manhunt JAR">Download JAR</a></article>
-      <article><div><h4>Assassin Hunt</h4>
-        <p>Like Manhunt, with an assassin instead of hunters: they kill in one hit, but can&#x27;t move while the runner is looking at them. Their compass automatically tracks the nearest runner.</p>
-        <code>/assassin add &lt;name&gt;</code>
-      </div><a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/AssassinHunt.jar" aria-label="Download Assassin Hunt JAR">Download JAR</a></article>
-      <article><div><h4>Ultimate Tag</h4>
-        <p>Paired players take turns hunting each other in timed rounds, with a compass that automatically tracks their opponent.</p>
-        <strong>Requires Paper 1.21 or newer.</strong>
-        <code>/ultimatetag add &lt;player 1&gt; &lt;player 2&gt;</code>
-        <code>/ultimatetag start &lt;hunter&gt;</code>
-      </div><a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/UltimateTag.jar" aria-label="Download Ultimate Tag JAR">Download JAR</a></article>
-      <article><div><h4>Death Swap</h4>
-        <p>Two paired players swap places every few minutes. Set a trap where you stand and hope the other one dies from it.</p>
-        <code>/deathswap add &lt;player 1&gt; &lt;player 2&gt;</code>
-        <code>/deathswap start</code>
-      </div><a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/DeathSwap.jar" aria-label="Download Death Swap JAR">Download JAR</a></article>
-      <article><div><h4>Block Shuffle</h4>
-        <p>Every round each player is told a block to find and stand on before the time runs out.</p>
-        <code>/blockshuffle start</code>
-      </div><a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/BlockShuffle.jar" aria-label="Download Block Shuffle JAR">Download JAR</a></article>
-      <article><div><h4>Three players, one body</h4>
-        <p>Three players play as one: one moves, one breaks blocks, one attacks.</p>
-        <code>/siamesetrios add &lt;mover&gt; &lt;breaker&gt; &lt;attacker&gt;</code>
-      </div><a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/SiameseTrios.jar" aria-label="Download Three players, one body JAR">Download JAR</a></article>
-      <article><div><h4>One on top of the other</h4>
-        <p>One player rides on another&#x27;s head for the whole game.</p>
-        <code>/butontop add &lt;lower player&gt; &lt;upper player&gt;</code>
-      </div><a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/MinecraftButOnTop.jar" aria-label="Download One on top of the other JAR">Download JAR</a></article>
-      <article><div><h4>World controller</h4>
-        <p>One player controls the world against the others: turning into mobs, changing the time, throwing things at them. Their compass automatically tracks the nearest non-controller.</p>
-        <strong>Requires LibsDisguises and PacketEvents.</strong>
-        <code>/controller add &lt;name&gt;</code>
-      </div><a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/WorldContoller.jar" aria-label="Download World controller JAR">Download JAR</a></article>
-      <article><div><h4>Ender Dragon battle</h4>
-        <p>One player becomes the Ender Dragon and fights the others, who get a slayer kit.</p>
-        <strong>Requires LibsDisguises and PacketEvents.</strong>
-        <code>/enderdragonbattle set &lt;player&gt;</code>
-      </div><a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/EnderdragonBattle.jar" aria-label="Download Ender Dragon battle JAR">Download JAR</a></article>
-    </details>
-    <details class="plugin-group"><summary>Movement and drops <span>6 plugins</span></summary>
-      <article><div><h4>Always flying</h4>
-        <p>Players are kept in the air, gliding, the whole time.</p>
-        <code>/alwaysflying</code>
-      </div><a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/MinecraftAlwaysFlying.jar" aria-label="Download Always flying JAR">Download JAR</a></article>
-      <article><div><h4>Forcefield</h4>
-        <p>Each player has a forcefield around them.</p>
-        <code>/forcefield start</code>
-      </div><a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/MinecraftForcefield.jar" aria-label="Download Forcefield JAR">Download JAR</a></article>
-      <article><div><h4>Speedster</h4>
-        <p>Players keep getting faster.</p>
-        <code>/speed start</code>
-      </div><a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/SpeedsterMinecraft.jar" aria-label="Download Speedster JAR">Download JAR</a></article>
-      <article><div><h4>Gravity flipper</h4>
-        <p>Gravity turns upside down every so often.</p>
-        <code>/gravity start</code>
-      </div><a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/GravityFlipper.jar" aria-label="Download Gravity flipper JAR">Download JAR</a></article>
-      <article><div><h4>Random drops</h4>
-        <p>Everything that is broken or killed drops a random item instead of its own.</p>
-        <strong>Active on install.</strong>
-      </div><a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/ItemDropRandomizer.jar" aria-label="Download Random drops JAR">Download JAR</a></article>
-      <article><div><h4>Drop multiplier</h4>
-        <p>Blocks and mobs drop many times what they normally do.</p>
-        <strong>Active on install.</strong>
-        <code>/count &lt;amount&gt;</code>
-      </div><a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/DropMultiplier.jar" aria-label="Download Drop multiplier JAR">Download JAR</a></article>
-    </details>
-    <details class="plugin-group"><summary>World challenges <span>8 plugins</span></summary>
-      <article><div><h4>Gravity blocks</h4>
-        <p>Blocks around the players fall like sand.</p>
-        <code>/gravityblocks start</code>
-      </div><a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/GravityBlocks.jar" aria-label="Download Gravity blocks JAR">Download JAR</a></article>
-      <article><div><h4>Lava rain</h4>
-        <p>Lava falls from the sky around the players.</p>
-        <strong>Lava can permanently change the world.</strong>
-        <code>/lavarain start</code>
-      </div><a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/LavaRain.jar" aria-label="Download Lava rain JAR">Download JAR</a></article>
-      <article><div><h4>Black hole</h4>
-        <p>A black hole that grows and swallows the world around it.</p>
-        <strong>The black hole destroys terrain.</strong>
-        <code>/blackhole start [size]</code>
-      </div><a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/MinecraftBlackhole.jar" aria-label="Download Black hole JAR">Download JAR</a></article>
-      <article><div><h4>Random block look</h4>
-        <p>The block you look at turns into a random block.</p>
-        <code>/randomblocklook start</code>
-      </div><a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/RandomBlockLook.jar" aria-label="Download Random block look JAR">Download JAR</a></article>
-      <article><div><h4>Tornados</h4>
-        <p>Tornados that pull up blocks and mobs, and can chase a player.</p>
-        <code>/tornado spawn</code>
-      </div><a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/Tornados.jar" aria-label="Download Tornados JAR">Download JAR</a></article>
-      <article><div><h4>Zombie apocalypse</h4>
-        <p>Zombies come in special kinds (fast, strong, jumping, exploding and more).</p>
-        <strong>Active on install.</strong>
-      </div><a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/ZombieApocalypse.jar" aria-label="Download Zombie apocalypse JAR">Download JAR</a></article>
-      <article><div><h4>World changer</h4>
-        <p>Makes a set of worlds and moves everyone to the next one every so often.</p>
-        <strong>The clearworlds command deletes the extra worlds this plugin creates.</strong>
-        <code>/worldchanger generate &lt;how many&gt;</code>
-        <code>/worldchanger start</code>
-      </div><a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/WorldChanger.jar" aria-label="Download World changer JAR">Download JAR</a></article>
-      <article><div><h4>Nether only</h4>
-        <p>A speedrun where the overworld is the Nether, with a timer.</p>
-        <strong>Use a disposable server. The /reset command deletes its worlds.</strong>
-      </div><a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/NetherOnly.jar" aria-label="Download Nether only JAR">Download JAR</a></article>
-    </details>
-    <p class="plugin-credits">These additional downloads include compatibility patches. Ultimate Tag uses the me.yusufali package. Tornados credits Sprock. The other 21 plugins use the georgenotfound package.</p>
-  </div>
-</section>
-
 <!-- ============ FAQ (night) ============ -->
 <section class="night band faq-band" id="faq">
   <div class="wrap narrow">
@@ -424,7 +261,7 @@
       <h4 class="pixel">PAGE</h4>
       <a href="#features">Features</a>
       <a href="#tour">Tour</a>
-      <a href="#challenges">Challenges</a>
+      <a href="plugins.html">Plugins</a>
       <a href="#faq">FAQ</a>
     </div>
   </div>

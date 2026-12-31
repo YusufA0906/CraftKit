@@ -345,6 +345,7 @@ function xpBar() {
   };
   addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   addEventListener("resize", update);
+  if ("ResizeObserver" in window) new ResizeObserver(update).observe(document.body);
   update();
 }
 
@@ -439,7 +440,7 @@ addEventListener("resize", () => requestAnimationFrame(snapShots));
 
 drawIcons(document);
 drawSky();
-tour();
+if (document.getElementById("tour-tabs")) tour();
 reveals();
 xpBar();
 tooltips();

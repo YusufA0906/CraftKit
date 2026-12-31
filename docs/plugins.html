@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plugins · CraftKit</title>
+<meta name="description" content="Find Minecraft challenge plugins for Paper. Search by game, check commands and requirements, and download individual JAR files.">
+<meta property="og:title" content="Plugins · CraftKit">
+<meta property="og:description" content="Find Minecraft challenge plugins for Paper. Search by game, check commands and requirements, and download individual JAR files.">
+<meta property="og:image" content="img/home.webp">
+<meta name="theme-color" content="#050816">
+<link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="plugins.css">
+</head>
+<body class="plugins">
+
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a class="brand" href="./"><img src="img/icon.png" alt="" width="28" height="28"><span>CraftKit</span></a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="./#features">Features</a>
+      <a href="./#tour">Tour</a>
+      <a href="./#sources">Mods</a>
+      <a href="plugins.html" aria-current="page">Plugins</a>
+      <a href="./#faq">FAQ</a>
+    </nav>
+    <a class="btn-gh" aria-label="CraftKit on GitHub" href="https://github.com/YusufA0906/CraftKit" data-tip="Star CraftKit on GitHub" data-tip-at="below">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      <span>GitHub</span>
+    </a>
+  </div>
+  <div class="xp" aria-hidden="true"><div class="xp-fill" id="xp-fill"></div><span class="xp-level pixel" id="xp-level">0</span></div>
+</header>
+
+<main class="wrap catalog">
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute"><symbol id="download" viewBox="0 0 16 16"><path d="M7 1h2v7l2.5-2.5L13 7l-5 5-5-5 1.5-1.5L7 8zM2 13h12v2H2z"/></symbol></svg>
+  <h1>Plugins</h1>
+  <p class="intro">Download individual challenge plugins for your Minecraft Paper server.</p>
+  <details class="install">
+    <summary>How to install plugins</summary>
+    <p>Back up your worlds and stop the server. Put the JAR and any required dependencies in the <code>plugins/</code> folder, then start the server. Run the listed commands as an operator. Test world-changing games on a spare server.</p>
+  </details>
+  <div class="filters" role="search" aria-label="Plugins">
+    <label>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input id="query" type="search" aria-label="Search plugins" placeholder="Search plugins or commands" autocomplete="off">
+    </label>
+    <select id="category" aria-label="Filter by category">
+      <option value="">All categories</option>
+      <option>Built into CraftKit</option>
+      <option>Player challenges</option>
+      <option>Movement and drops</option>
+      <option>World challenges</option>
+    </select>
+  </div>
+  <div class="result-bar">
+    <span role="status" id="count">27 plugins</span>
+    <button type="button" id="reset" hidden>Clear filters</button>
+  </div>
+  <ul class="plugin-list">
+      <li data-category="Movement and drops">
+        <span class="plugin-icon" aria-hidden="true"><i class="px" data-px="wing"></i></span>
+        <div class="plugin-info">
+          <h2>Always Flying</h2>
+          <p>Keep every player gliding through the air.</p>
+          <details>
+            <summary>Commands and requirements</summary>
+            <div class="instructions">
+              <p>Movement and drops · Paper 1.20.5 or newer.</p>
+              <code>/alwaysflying</code>
+            </div>
+          </details>
+        </div>
+        <a class="btn btn-primary" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/MinecraftAlwaysFlying.jar" aria-label="Download Always Flying JAR"><svg aria-hidden="true"><use href="#download"/></svg>Download JAR</a>
+      </li>
+      <li data-category="Player challenges">
+        <span class="plugin-icon" aria-hidden="true"><i class="px" data-px="sword"></i></span>
+        <div class="plugin-info">
+          <h2>Assassin Hunt</h2>
+          <p>Track the runner by compass and win with one hit. Freeze when the runner looks at you.</p>
+          <details>
+            <summary>Commands and requirements</summary>
+            <div class="instructions">
+              <p>Player challenges · Paper 1.20.5 or newer.</p>
+              <code>/assassin add &lt;name&gt;</code>
+              <code>/assassin remove &lt;name&gt;</code>
+            </div>
+          </details>
+        </div>
+        <a class="btn btn-primary" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/AssassinHunt.jar" aria-label="Download Assassin Hunt JAR"><svg aria-hidden="true"><use href="#download"/></svg>Download JAR</a>
+      </li>
+      <li data-category="World challenges">
+        <span class="plugin-icon" aria-hidden="true"><i class="px" data-px="vortex"></i></span>
+        <div class="plugin-info">
+          <h2>Black Hole</h2>
+          <p>Escape a growing black hole that destroys the terrain around it.</p>
+          <details>
+            <summary>Commands and requirements</summary>
+            <div class="instructions">
+              <p>World challenges · Paper 1.20.5 or newer.</p>
+              <code>/blackhole start [size]</code>
+              <code>/blackhole stop</code>
+              <code>/blackhole stopworld</code>
+            </div>
+          </details>
+        </div>
+        <a class="btn btn-primary" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/MinecraftBlackhole.jar" aria-label="Download Black Hole JAR"><svg aria-hidden="true"><use href="#download"/></svg>Download JAR</a>
+      </li>
+      <li data-category="Player challenges">
+        <span class="plugin-icon" aria-hidden="true"><i class="px" data-px="grass"></i></span>
+        <div class="plugin-info">
+          <h2>Block Shuffle</h2>
+          <p>Find your assigned block before the round timer runs out.</p>
+          <details>
+            <summary>Commands and requirements</summary>
+            <div class="instructions">
+              <p>Player challenges · Paper 1.20.5 or newer.</p>
+              <code>/blockshuffle start</code>
+              <code>/blockshuffle stop</code>
+              <code>/blockshuffle pause</code>
+            </div>
+          </details>
+        </div>
+        <a class="btn btn-primary" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/BlockShuffle.jar" aria-label="Download Block Shuffle JAR"><svg aria-hidden="true"><use href="#download"/></svg>Download JAR</a>
+      </li>
+      <li data-category="Player challenges">
+        <span class="plugin-icon" aria-hidden="true"><i class="px" data-px="clock"></i></span>
+        <div class="plugin-info">
+          <h2>Death Swap</h2>
+          <p>Swap positions every few minutes and leave a trap for your opponent.</p>
+          <details>
+            <summary>Commands and requirements</summary>
+            <div class="instructions">
+              <p>Player challenges · Paper 1.20.5 or newer.</p>
+              <code>/deathswap add &lt;player 1&gt; &lt;player 2&gt;</code>
+              <code>/deathswap start</code>
+              <code>/deathswap stop</code>
+              <code>/deathswap remove &lt;player&gt;</code>
+            </div>
+          </details>
+        </div>
+        <a class="btn btn-primary" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/DeathSwap.jar" aria-label="Download Death Swap JAR"><svg aria-hidden="true"><use href="#download"/></svg>Download JAR</a>
+      </li>
+      <li data-category="Movement and drops">
+        <span class="plugin-icon" aria-hidden="true"><i class="px" data-px="emerald"></i></span>
+        <div class="plugin-info">
+          <h2>Drop Multiplier</h2>
+          <p>Multiply the items dropped by blocks and mobs.</p>
+          <details>
+            <summary>Commands and requirements</summary>
+            <div class="instructions">
+              <p>Movement and drops · Paper 1.20.5 or newer. Active on install.</p>
+              <code>/count &lt;amount&gt;</code>
+            </div>
+          </details>
+        </div>
+        <a class="btn btn-primary" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/DropMultiplier.jar" aria-label="Download Drop Multiplier JAR"><svg aria-hidden="true"><use href="#download"/></svg>Download JAR</a>
+      </li>
+      <li data-category="Player challenges">
+        <span class="plugin-icon" aria-hidden="true"><i class="px" data-px="dragon"></i></span>
+        <div class="plugin-info">
+          <h2>Ender Dragon Battle</h2>
+          <p>Play as the Ender Dragon or join the team trying to defeat it.</p>
+          <details>
+            <summary>Commands and requirements</summary>
+            <div class="instructions">
+              <p>Player challenges · Paper 1.20.5 or newer with LibsDisguises and PacketEvents.</p>
+              <code>/enderdragonbattle set &lt;player&gt;</code>
+              <code>/enderdragonbattle remove &lt;player&gt;</code>
+              <code>/enderdragonbattle kit</code>
+              <code>/enderdragonbattle toggleglow</code>
+            </div>
+          </details>
+        </div>
+        <a class="btn btn-primary" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/EnderdragonBattle.jar" aria-label="Download Ender Dragon Battle JAR"><svg aria-hidden="true"><use href="#download"/></svg>Download JAR</a>
+      </li>
+      <li data-category="Movement and drops">
+        <span class="plugin-icon" aria-hidden="true"><i class="px" data-px="shield"></i></span>
+        <div class="plugin-info">
+          <h2>Forcefield</h2>
+          <p>Surround each player with a forcefield.</p>
+          <details>
+            <summary>Commands and requirements</summary>
+            <div class="instructions">
+              <p>Movement and drops · Paper 1.20.5 or newer.</p>
+              <code>/forcefield start</code>
+              <code>/forcefield stop</code>
+            </div>
+          </details>
+        </div>
+        <a class="btn btn-primary" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/MinecraftForcefield.jar" aria-label="Download Forcefield JAR"><svg aria-hidden="true"><use href="#download"/></svg>Download JAR</a>
+      </li>
+      <li data-category="World challenges">
+        <span class="plugin-icon" aria-hidden="true"><i class="px" data-px="anvil"></i></span>
+        <div class="plugin-info">
+          <h2>Gravity Blocks</h2>
+          <p>Make nearby blocks fall like sand.</p>
+          <details>
+            <summary>Commands and requirements</summary>
+            <div class="instructions">
+              <p>World challenges · Paper 1.20.5 or newer.</p>
+              <code>/gravityblocks start</code>
+              <code>/gravityblocks stop</code>
+            </div>
+          </details>
+        </div>
+        <a class="btn btn-primary" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/GravityBlocks.jar" aria-label="Download Gravity Blocks JAR"><svg aria-hidden="true"><use href="#download"/></svg>Download JAR</a>
+      </li>
+      <li data-category="Movement and drops">
+        <span class="plugin-icon" aria-hidden="true"><i class="px" data-px="flip"></i></span>
+        <div class="plugin-info">
+          <h2>Gravity Flipper</h2>
+          <p>Flip gravity upside down at regular intervals.</p>
+          <details>
+            <summary>Commands and requirements</summary>
+            <div class="instructions">
+              <p>Movement and drops · Paper 1.20.5 or newer.</p>
+              <code>/gravity start</code>
+              <code>/gravity stop</code>
+            </div>
+          </details>
+        </div>
+        <a class="btn btn-primary" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/GravityFlipper.jar" aria-label="Download Gravity Flipper JAR"><svg aria-hidden="true"><use href="#download"/></svg>Download JAR</a>
+      </li>
+      <li data-category="Built into CraftKit">
+        <span class="plugin-icon" aria-hidden="true"><i class="px" data-px="slots"></i></span>
+        <div class="plugin-info">
+          <h2>Inventory Shuffle</h2>
+          <p>Trade inventories and armour with other players, or shuffle your slots in solo play.</p>
+          <details>
+            <summary>Commands and requirements</summary>
+            <div class="instructions">
+              <p>Built into CraftKit · Paper 1.20.5 or newer.</p>
+              <code>/invshuffle start [seconds]</code>
+              <code>/invshuffle now</code>
+              <code>/invshuffle stop</code>
+            </div>
+          </details>
+        </div>
+        <a class="btn btn-primary" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/InventoryShuffle.jar" aria-label="Download Inventory Shuffle JAR"><svg aria-hidden="true"><use href="#download"/></svg>Download JAR</a>
+      </li>
+      <li data-category="World challenges">
+        <span class="plugin-icon" aria-hidden="true"><i class="px" data-px="rain"></i></span>
+        <div class="plugin-info">
+          <h2>Lava Rain</h2>
+          <p>Dodge lava falling from the sky.</p>
+          <p class="warning">Lava can permanently change the world.</p>
+          <details>
+            <summary>Commands and requirements</summary>
+            <div class="instructions">
+              <p>World challenges · Paper 1.20.5 or newer.</p>
+              <code>/lavarain start</code>
+              <code>/lavarain stop</code>
+              <code>/lavarain pause</code>
+            </div>
+          </details>
+        </div>
+        <a class="btn btn-primary" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/LavaRain.jar" aria-label="Download Lava Rain JAR"><svg aria-hidden="true"><use href="#download"/></svg>Download JAR</a>
+      </li>
+      <li data-category="Player challenges">
+        <span class="plugin-icon" aria-hidden="true"><i class="px" data-px="compass"></i></span>
+        <div class="plugin-info">
+          <h2>Manhunt</h2>
+          <p>Hunt the nearest runner with a compass that updates automatically.</p>
+          <details>
+            <summary>Commands and requirements</summary>
+            <div class="instructions">
+              <p>Player challenges · Paper 1.20.5 or newer.</p>
+              <code>/hunter add &lt;name&gt;</code>
+              <code>/hunter remove &lt;name&gt;</code>
+            </div>
+          </details>
+        </div>
+        <a class="btn btn-primary" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/ManHunt.jar" aria-label="Download Manhunt JAR"><svg aria-hidden="true"><use href="#download"/></svg>Download JAR</a>
+      </li>
+      <li data-category="World challenges">
+        <span class="plugin-icon" aria-hidden="true"><i class="px" data-px="fire"></i></span>
+        <div class="plugin-info">
+          <h2>Nether Only</h2>
+          <p>Race the clock in a world where the Nether replaces the Overworld.</p>
+          <p class="warning">Use a disposable server. Running /reset deletes its worlds.</p>
+          <details>
+            <summary>Commands and requirements</summary>
+            <div class="instructions">
+              <p>World challenges · Paper 1.20.5 or newer.</p>
+              <code>/reset</code>
+            </div>
+          </details>
+        </div>
+        <a class="btn btn-primary" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/NetherOnly.jar" aria-label="Download Nether Only JAR"><svg aria-hidden="true"><use href="#download"/></svg>Download JAR</a>
+      </li>
+      <li data-category="Player challenges">
+        <span class="plugin-icon" aria-hidden="true"><i class="px" data-px="head2"></i></span>
+        <div class="plugin-info">
+          <h2>One on Top of the Other</h2>
+          <p>Team up with another player and ride on their head.</p>
+          <details>
+            <summary>Commands and requirements</summary>
+            <div class="instructions">
+              <p>Player challenges · Paper 1.20.5 or newer.</p>
+              <code>/butontop add &lt;lower player&gt; &lt;upper player&gt;</code>
+              <code>/butontop remove &lt;player&gt;</code>
+            </div>
+          </details>
+        </div>
+        <a class="btn btn-primary" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/MinecraftButOnTop.jar" aria-label="Download One on Top of the Other JAR"><svg aria-hidden="true"><use href="#download"/></svg>Download JAR</a>
+      </li>
+      <li data-category="World challenges">
+        <span class="plugin-icon" aria-hidden="true"><i class="px" data-px="fox"></i></span>
+        <div class="plugin-info">
+          <h2>Random Block Look</h2>
+          <p>Turn the block you look at into a random block.</p>
+          <details>
+            <summary>Commands and requirements</summary>
+            <div class="instructions">
+              <p>World challenges · Paper 1.20.5 or newer.</p>
+              <code>/randomblocklook start</code>
+              <code>/randomblocklook stop</code>
+            </div>
+          </details>
+        </div>
+        <a class="btn btn-primary" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/RandomBlockLook.jar" aria-label="Download Random Block Look JAR"><svg aria-hidden="true"><use href="#download"/></svg>Download JAR</a>
+      </li>
+      <li data-category="Movement and drops">
+        <span class="plugin-icon" aria-hidden="true"><i class="px" data-px="chest"></i></span>
+        <div class="plugin-info">
+          <h2>Random Drops</h2>
+          <p>Get a random item every time you break a block or kill a mob.</p>
+          <details>
+            <summary>Requirements</summary>
+            <div class="instructions">
+              <p>Movement and drops · Paper 1.20.5 or newer. Active on install.</p>
+            </div>
+          </details>
+        </div>
+        <a class="btn btn-primary" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/ItemDropRandomizer.jar" aria-label="Download Random Drops JAR"><svg aria-hidden="true"><use href="#download"/></svg>Download JAR</a>
+      </li>
+      <li data-category="Built into CraftKit">
+        <span class="plugin-icon" aria-hidden="true"><i class="px" data-px="lava"></i></span>
+        <div class="plugin-info">
+          <h2>Rising Lava</h2>
+          <p>Outlast the other players as lava rises one layer at a time.</p>
+          <p class="warning">Use a spare world. Stopping the game leaves the lava in place.</p>
+          <details>
+            <summary>Commands and requirements</summary>
+            <div class="instructions">
+              <p>Built into CraftKit · Paper 1.20.5 or newer.</p>
+              <code>/risinglava start [seconds per layer] [starting height]</code>
+              <code>/risinglava pause</code>
+              <code>/risinglava stop</code>
+            </div>
+          </details>
+        </div>
+        <a class="btn btn-primary" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/RisingLava.jar" aria-label="Download Rising Lava JAR"><svg aria-hidden="true"><use href="#download"/></svg>Download JAR</a>
+      </li>
+      <li data-category="Built into CraftKit">
+        <span class="plugin-icon" aria-hidden="true"><i class="px" data-px="die"></i></span>
+        <div class="plugin-info">
+          <h2>Rule Roulette</h2>
+          <p>Follow a changing rule or lose two hearts each time you break it.</p>
+          <details>
+            <summary>Commands and requirements</summary>
+            <div class="instructions">
+              <p>Built into CraftKit · Paper 1.20.5 or newer.</p>
+              <code>/roulette start [minutes]</code>
+              <code>/roulette skip</code>
+              <code>/roulette stop</code>
+            </div>
+          </details>
+        </div>
+        <a class="btn btn-primary" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/RuleRoulette.jar" aria-label="Download Rule Roulette JAR"><svg aria-hidden="true"><use href="#download"/></svg>Download JAR</a>
+      </li>
+      <li data-category="Built into CraftKit">
+        <span class="plugin-icon" aria-hidden="true"><i class="px" data-px="heart"></i></span>
+        <div class="plugin-info">
+          <h2>Shared Health</h2>
+          <p>Share health and hunger with everyone. If one player dies, everyone does.</p>
+          <details>
+            <summary>Commands and requirements</summary>
+            <div class="instructions">
+              <p>Built into CraftKit · Paper 1.20.5 or newer.</p>
+              <code>/sharedhealth start</code>
+              <code>/sharedhealth stop</code>
+            </div>
+          </details>
+        </div>
+        <a class="btn btn-primary" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/SharedHealth.jar" aria-label="Download Shared Health JAR"><svg aria-hidden="true"><use href="#download"/></svg>Download JAR</a>
+      </li>
+      <li data-category="Movement and drops">
+        <span class="plugin-icon" aria-hidden="true"><i class="px" data-px="bolt"></i></span>
+        <div class="plugin-info">
+          <h2>Speedster</h2>
+          <p>Run faster and faster as the game goes on.</p>
+          <details>
+            <summary>Commands and requirements</summary>
+            <div class="instructions">
+              <p>Movement and drops · Paper 1.20.5 or newer.</p>
+              <code>/speed start</code>
+              <code>/speed stop</code>
+              <code>/speed pause</code>
+            </div>
+          </details>
+        </div>
+        <a class="btn btn-primary" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/SpeedsterMinecraft.jar" aria-label="Download Speedster JAR"><svg aria-hidden="true"><use href="#download"/></svg>Download JAR</a>
+      </li>
+      <li data-category="Player challenges">
+        <span class="plugin-icon" aria-hidden="true"><i class="px" data-px="head3"></i></span>
+        <div class="plugin-info">
+          <h2>Three Players, One Body</h2>
+          <p>Share one character. One player moves, one breaks blocks and one attacks.</p>
+          <details>
+            <summary>Commands and requirements</summary>
+            <div class="instructions">
+              <p>Player challenges · Paper 1.20.5 or newer.</p>
+              <code>/siamesetrios add &lt;mover&gt; &lt;breaker&gt; &lt;attacker&gt;</code>
+              <code>/siamesetrios remove &lt;player&gt;</code>
+            </div>
+          </details>
+        </div>
+        <a class="btn btn-primary" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/SiameseTrios.jar" aria-label="Download Three Players, One Body JAR"><svg aria-hidden="true"><use href="#download"/></svg>Download JAR</a>
+      </li>
+      <li data-category="World challenges">
+        <span class="plugin-icon" aria-hidden="true"><i class="px" data-px="twister"></i></span>
+        <div class="plugin-info">
+          <h2>Tornados</h2>
+          <p>Summon tornadoes that pull up blocks and mobs or chase a player.</p>
+          <details>
+            <summary>Commands and requirements</summary>
+            <div class="instructions">
+              <p>World challenges · Paper 1.20.5 or newer.</p>
+              <code>/tornado spawn</code>
+              <code>/tornado spawnFollower</code>
+              <code>/tornado stop</code>
+              <code>/tornado speed [amount]</code>
+            </div>
+          </details>
+        </div>
+        <a class="btn btn-primary" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/Tornados.jar" aria-label="Download Tornados JAR"><svg aria-hidden="true"><use href="#download"/></svg>Download JAR</a>
+      </li>
+      <li data-category="Player challenges">
+        <span class="plugin-icon" aria-hidden="true"><i class="px" data-px="head"></i></span>
+        <div class="plugin-info">
+          <h2>Ultimate Tag</h2>
+          <p>Take turns chasing your opponent in timed rounds with an automatic compass.</p>
+          <details>
+            <summary>Commands and requirements</summary>
+            <div class="instructions">
+              <p>Player challenges · Paper 1.21 or newer.</p>
+              <code>/ultimatetag add &lt;player 1&gt; &lt;player 2&gt;</code>
+              <code>/ultimatetag start &lt;hunter&gt;</code>
+              <code>/ultimatetag remove &lt;player&gt;</code>
+            </div>
+          </details>
+        </div>
+        <a class="btn btn-primary" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/UltimateTag.jar" aria-label="Download Ultimate Tag JAR"><svg aria-hidden="true"><use href="#download"/></svg>Download JAR</a>
+      </li>
+      <li data-category="World challenges">
+        <span class="plugin-icon" aria-hidden="true"><i class="px" data-px="map"></i></span>
+        <div class="plugin-info">
+          <h2>World Changer</h2>
+          <p>Move everyone between newly generated worlds at regular intervals.</p>
+          <p class="warning">The clearworlds command deletes the extra worlds created by this plugin.</p>
+          <details>
+            <summary>Commands and requirements</summary>
+            <div class="instructions">
+              <p>World challenges · Paper 1.20.5 or newer.</p>
+              <code>/worldchanger generate &lt;how many&gt;</code>
+              <code>/worldchanger start</code>
+              <code>/worldchanger stop</code>
+              <code>/worldchanger clearworlds</code>
+            </div>
+          </details>
+        </div>
+        <a class="btn btn-primary" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/WorldChanger.jar" aria-label="Download World Changer JAR"><svg aria-hidden="true"><use href="#download"/></svg>Download JAR</a>
+      </li>
+      <li data-category="Player challenges">
+        <span class="plugin-icon" aria-hidden="true"><i class="px" data-px="book"></i></span>
+        <div class="plugin-info">
+          <h2>World Controller</h2>
+          <p>Control mobs and time while a compass tracks the nearest non-controller.</p>
+          <details>
+            <summary>Commands and requirements</summary>
+            <div class="instructions">
+              <p>Player challenges · Paper 1.20.5 or newer with LibsDisguises and PacketEvents.</p>
+              <code>/controller add &lt;name&gt;</code>
+              <code>/controller remove &lt;name&gt;</code>
+              <code>/controller toggleglow</code>
+            </div>
+          </details>
+        </div>
+        <a class="btn btn-primary" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/WorldContoller.jar" aria-label="Download World Controller JAR"><svg aria-hidden="true"><use href="#download"/></svg>Download JAR</a>
+      </li>
+      <li data-category="World challenges">
+        <span class="plugin-icon" aria-hidden="true"><i class="px" data-px="zombie"></i></span>
+        <div class="plugin-info">
+          <h2>Zombie Apocalypse</h2>
+          <p>Survive faster, stronger and exploding zombies.</p>
+          <details>
+            <summary>Requirements</summary>
+            <div class="instructions">
+              <p>World challenges · Paper 1.20.5 or newer. Active on install.</p>
+            </div>
+          </details>
+        </div>
+        <a class="btn btn-primary" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/community/ZombieApocalypse.jar" aria-label="Download Zombie Apocalypse JAR"><svg aria-hidden="true"><use href="#download"/></svg>Download JAR</a>
+      </li>
+  </ul>
+  <p id="empty" hidden>No matching plugins. Try another name or category.</p>
+  <p class="credits"><a href="https://github.com/YusufA0906/CraftKit/tree/main/challenges-src">Source for the four built-in games</a> · The other downloads include compatibility patches. Ultimate Tag uses the me.yusufali package, Tornados credits Sprock, and the remaining plugins use the georgenotfound package.</p>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <a class="brand" href="./"><img src="img/icon.png" alt="" width="28" height="28"><span>CraftKit</span></a>
+      <p>Run and manage Minecraft: Java Edition servers from one window.</p>
+    </div>
+    <div class="foot-col">
+      <h4 class="pixel">PROJECT</h4>
+      <a href="https://github.com/YusufA0906/CraftKit">GitHub</a>
+      <a href="https://github.com/YusufA0906/CraftKit/releases">Releases</a>
+      <a href="https://github.com/YusufA0906/CraftKit/issues">Report a problem</a>
+    </div>
+    <div class="foot-col">
+      <h4 class="pixel">PAGE</h4>
+      <a href="./#features">Features</a>
+      <a href="./#tour">Tour</a>
+      <a href="plugins.html" aria-current="page">Plugins</a>
+      <a href="./#faq">FAQ</a>
+    </div>
+  </div>
+  <p class="wrap legal">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+</footer>
+
+<div class="tip pixel" id="tip" role="tooltip" hidden></div>
+<script src="site.js"></script>
+<script src="plugins.js"></script>
+</body>
+</html>
