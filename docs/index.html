@@ -190,36 +190,52 @@
 <section class="night band" id="challenges">
   <div class="wrap">
     <div class="cluster reveal" aria-hidden="true"><i class="px" data-px="heart"></i><i class="px" data-px="lava"></i><i class="px" data-px="die"></i></div>
-    <h2 class="reveal">Challenges, built in</h2>
-    <p class="sub reveal">Four party games written for CraftKit. Switch one on for a Paper server with a single toggle.</p>
+    <h2 class="reveal">Download challenge plugins</h2>
+    <p class="sub reveal">Enable these games in CraftKit or download each JAR for your own Paper server (Minecraft 1.20.5 or newer).</p>
 
     <div class="grid2">
       <article class="ch reveal">
         <header><span class="ic"><i class="px" data-px="heart"></i></span><h3>Shared health</h3></header>
         <p>Everyone shares one health and hunger bar: what hurts, heals or feeds one player does the same to all, and one death kills everyone.</p>
         <code class="cmd">/sharedhealth start · /sharedhealth stop</code>
+        <a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/SharedHealth.jar" aria-label="Download Shared health JAR">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h2v7l2.5-2.5L13 7l-5 5-5-5 1.5-1.5L7 8zM2 13h12v2H2z"/></svg>
+          Download JAR
+        </a>
       </article>
       <article class="ch reveal">
         <header><span class="ic"><i class="px" data-px="slots"></i></span><h3>Inventory shuffle</h3></header>
         <p>Every few minutes each player's whole inventory, armour included, goes to another player. Alone, your slots are scrambled instead.</p>
         <code class="cmd">/invshuffle start [seconds] · /invshuffle now</code>
+        <a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/InventoryShuffle.jar" aria-label="Download Inventory shuffle JAR">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h2v7l2.5-2.5L13 7l-5 5-5-5 1.5-1.5L7 8zM2 13h12v2H2z"/></svg>
+          Download JAR
+        </a>
       </article>
       <article class="ch reveal">
         <header><span class="ic"><i class="px" data-px="lava"></i></span><h3>Rising lava</h3></header>
-        <p>Lava rises one layer at a time from the bottom of the world, around every player. Whoever dies watches the rest; the last one alive wins.</p>
+        <p>Lava rises around every player. The last survivor wins. Use a spare world because the lava stays after the game ends.</p>
         <code class="cmd">/risinglava start [seconds per layer]</code>
+        <a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/RisingLava.jar" aria-label="Download Rising lava JAR">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h2v7l2.5-2.5L13 7l-5 5-5-5 1.5-1.5L7 8zM2 13h12v2H2z"/></svg>
+          Download JAR
+        </a>
       </article>
       <article class="ch reveal">
         <header><span class="ic"><i class="px" data-px="die"></i></span><h3>Rule roulette</h3></header>
         <p>Every few minutes a new rule is drawn: no jumping, don't touch grass, keep moving and more. Breaking it costs two hearts.</p>
         <code class="cmd">/roulette start [minutes] · /roulette skip</code>
+        <a class="btn btn-primary plugin-download" href="https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/RuleRoulette.jar" aria-label="Download Rule roulette JAR">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h2v7l2.5-2.5L13 7l-5 5-5-5 1.5-1.5L7 8zM2 13h12v2H2z"/></svg>
+          Download JAR
+        </a>
       </article>
     </div>
 
     <div class="pill-note reveal">
       <i class="px" data-px="crate"></i>
-      <span>Got other challenge plugins? Add your own jars from a folder and switch them per server too.</span>
-      <a class="btn btn-small" href="https://github.com/YusufA0906/CraftKit#readme">Read more</a>
+      <span>Stop your server, put the JAR in <code>plugins/</code>, then start the server. Run the command as an operator.</span>
+      <a class="btn btn-small" href="https://github.com/YusufA0906/CraftKit/tree/main/challenges-src">View source</a>
     </div>
   </div>
 </section>

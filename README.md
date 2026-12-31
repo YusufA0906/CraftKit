@@ -5,7 +5,7 @@
 Run and manage Minecraft: Java Edition servers from one window on Windows: create a server, start it, let friends
 join, install mods and plugins, manage players and worlds, and keep backups, without touching a config file.
 
-**Website: [yusufa0906.github.io/CraftKit](https://yusufa0906.github.io/CraftKit/)** · **[Download the latest release](https://github.com/YusufA0906/CraftKit/releases/latest)**
+**Website: [yusufa0906.github.io/CraftKit](https://yusufa0906.github.io/CraftKit/)** · **[Download the latest release](https://github.com/YusufA0906/CraftKit/releases/latest)** · **[Challenge plugins](#download-challenge-plugins)**
 
 ![CraftKit: your Minecraft server, one window](docs/img/cover.png)
 
@@ -39,6 +39,22 @@ Light, Dark and Glass themes; Ctrl+K finds any page, setting or help topic; F1 o
 |---|---|
 | ![Console](docs/img/console.webp) | ![Mods](docs/img/mods-browse.webp) |
 | ![Connect](docs/img/connect.webp) | ![Performance](docs/img/performance.webp) |
+
+## Download challenge plugins
+
+These four plugins come with CraftKit. You can also run them on a standalone Paper server (Minecraft 1.20.5 or newer).
+
+| Plugin | How to play | Start command | Download |
+| --- | --- | --- | --- |
+| Shared health | Everyone shares health and hunger. If one player dies, everyone dies. | `/sharedhealth start` | [SharedHealth.jar](https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/SharedHealth.jar) |
+| Inventory shuffle | Players swap inventories at regular intervals. Solo players get their slots shuffled. | `/invshuffle start` | [InventoryShuffle.jar](https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/InventoryShuffle.jar) |
+| Rising lava | Survive the rising lava. Use a spare world because the lava stays after the game ends. | `/risinglava start` | [RisingLava.jar](https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/RisingLava.jar) |
+| Rule roulette | Follow a changing rule or lose two hearts. | `/roulette start` | [RuleRoulette.jar](https://raw.githubusercontent.com/YusufA0906/CraftKit/main/challenges/RuleRoulette.jar) |
+
+In CraftKit, enable the game under **Challenges**. For a manual install, stop the server, place the downloaded
+JAR in its `plugins/` folder, then start the server. Run the command above as a server operator.
+
+[Browse the plugin source](challenges-src/)
 
 ## Setup
 

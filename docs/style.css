@@ -328,9 +328,11 @@ h2 { margin: 0 auto; max-width: 860px; text-wrap: balance; font-size: clamp(30px
 .band .wrap { position: relative; }
 .ch {
   background: var(--day-card-2); color: var(--day-ink); border-radius: var(--r-lg); padding: 26px;
-  display: flex; flex-direction: column;
+  display: flex; flex-direction: column; min-width: 0;
   transition: transform .3s var(--ease);
 }
+.ch .cmd { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.plugin-download { margin-top: 18px; align-self: flex-start; padding: 11px 16px; font-size: 14px; }
 .ch:hover { transform: translateY(-4px); }
 .ch header { display: flex; align-items: center; gap: 12px; }
 .ch h3 { margin: 0; font-size: 20px; font-weight: 700; }
