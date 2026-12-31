@@ -145,6 +145,12 @@ public final class RisingLava extends JavaPlugin implements Listener {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        if (args.length == 2 && args[0].equalsIgnoreCase("start")) {
+            return Stream.of("5", "10", "15", "30", "60").filter(s -> s.startsWith(args[1])).toList();
+        }
+        if (args.length == 3 && args[0].equalsIgnoreCase("start")) {
+            return Stream.of("0", "32", "64").filter(s -> s.startsWith(args[2])).toList();
+        }
         return args.length == 1 ? Stream.of("start", "pause", "stop").filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT))).toList()
                 : List.of();
     }

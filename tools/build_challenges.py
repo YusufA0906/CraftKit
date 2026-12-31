@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT))
 from craftkit import engines, java, net, paths  # noqa: E402
 
 SRC = ROOT / "challenges-src"
+HELPERS = ("TrackingCompass", "ChallengeCommands", "TornadoCommand")
 JDK = 21                    # Minecraft 1.20.5 and newer run on Java 21
 API = "1.20.6"              # the last Minecraft version of the oldest line the plugins' api-version (1.20.5) names
 
@@ -71,8 +72,8 @@ def api_jars(home):
 
 def build(name, home, jars):
     src = SRC / name
-    helper = name == "TrackingCompass"
-    sources = [SRC / "TrackingCompass.java"] if helper else sorted((src / "src").rglob("*.java"))
+    helper = name in HELPERS
+    sources = [SRC / f"{name}.java"] if helper else sorted((src / "src").rglob("*.java"))
     if not helper and (not (src / "plugin.yml").is_file() or not sources):
         sys.exit(f"{name}: challenges-src/{name} needs a plugin.yml and src/**/*.java")
     with tempfile.TemporaryDirectory() as tmp:
@@ -86,8 +87,8 @@ def build(name, home, jars):
         if r.returncode:
             sys.exit(f"{name} didn't compile:\n{r.stdout}{r.stderr}")
         if helper:
-            shutil.copyfile(tmp / "classes/craftkit/TrackingCompass.class", ROOT / "craftkit/TrackingCompass.class")
-            print("Built TrackingCompass.class for jarpatch")
+            shutil.copyfile(tmp / f"classes/craftkit/{name}.class", ROOT / f"craftkit/{name}.class")
+            print(f"Built {name}.class for jarpatch")
             return
         paths.CHALLENGES.mkdir(parents=True, exist_ok=True)
         dest = paths.CHALLENGES / f"{name}.jar"
@@ -101,7 +102,7 @@ def build(name, home, jars):
 
 
 def main():
-    names = sys.argv[1:] or ["TrackingCompass", *sorted(p.name for p in SRC.iterdir() if p.is_dir())]
+    names = sys.argv[1:] or [*HELPERS, *sorted(p.name for p in SRC.iterdir() if p.is_dir())]
     home = jdk()
     jars = api_jars(home)
     for name in names:

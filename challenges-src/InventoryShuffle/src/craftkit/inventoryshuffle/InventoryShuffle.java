@@ -98,6 +98,9 @@ public final class InventoryShuffle extends JavaPlugin implements Listener {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        if (args.length == 2 && args[0].equalsIgnoreCase("start")) {
+            return Stream.of("30", "60", "120", "300").filter(s -> s.startsWith(args[1])).toList();
+        }
         return args.length == 1 ? Stream.of("start", "stop", "now").filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT))).toList()
                 : List.of();
     }

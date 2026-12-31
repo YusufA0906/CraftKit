@@ -8,6 +8,7 @@ attributes) for plugins built against an old API by itself. What it can't transl
     lines   one line of a multi-line text constant (a list of item names kept as one string)
     bytes   an exact run of code bytes, swapped for another of the same length
     compass start automatic tracking and retain manual compass updates
+    commands inherit tab completion for known plugin and command classes
 
 Apart from those, a class is byte-for-byte what it was. A fix whose target isn't found changes nothing, so a jar
 that is already new, or a different build under the same name, passes through untouched.
@@ -90,6 +91,39 @@ def _constants(data):
 
 COMPASS = "craftkit/TrackingCompass"
 
+# Limit superclass changes to inspected builds. Keep the original command
+# executors and permissions, including the separate executor in WorldChanger.
+COMMAND_CLASSES = {
+    name: f"georgenotfound/{name.lower()}/{name}.class"
+    for name in ("AssassinHunt", "BlockShuffle", "DeathSwap", "DropMultiplier", "EnderdragonBattle",
+                 "GravityBlocks", "GravityFlipper", "LavaRain", "ManHunt", "MinecraftAlwaysFlying",
+                 "MinecraftBlackhole", "MinecraftButOnTop", "MinecraftForcefield", "NetherOnly",
+                 "RandomBlockLook", "SiameseTrios", "WorldChanger")
+}
+COMMAND_CLASSES.update({
+    "UltimateTag": "me/yusufali/ultimateTag/UltimateTag.class",
+    "WorldContoller": "georgenotfound/worldcontroller/WorldContoller.class",
+    "Tornados": "dev/sprock/tornados/commons/command/BukkitCommand.class",
+})
+
+
+def _commands(data, name, archive):
+    if name == "Tornados":
+        helper = "TornadoCommand"
+        swaps = {"org/bukkit/command/Command": "craftkit/TornadoCommand"}
+        if b"tabComplete" not in data:
+            return data, None
+    else:
+        helper = "ChallengeCommands"
+        swaps = {"org/bukkit/plugin/java/JavaPlugin": "craftkit/ChallengeCommands",
+                 "onEnable": "enableChallenge"}
+        if b"onTabComplete" in data or b"setTabCompleter" in data:
+            return data, None
+    if f"craftkit/{helper}.class" in archive.namelist():
+        return data, None
+    changed, count = _patch_class(data, swaps, None)
+    return (changed, helper) if count == len(swaps) else (data, None)
+
 
 def _redirect(data, old, prefix, method, descriptor):
     """Replace a five-byte invokeinterface with invokestatic and two NOPs, preserving branch offsets."""
@@ -147,7 +181,9 @@ def _patch_class(data, swaps, lines):
 def patch(src, dest, fix=None):
     """Copy a jar to dest with its fix applied (the one for its plugin name unless given). Returns what was changed,
     as a list of lines; an empty list means the copy is identical."""
-    fix = FIXES.get(plugin_name(src), {}) if fix is None else fix
+    name = plugin_name(src) if fix is None else None
+    fix = FIXES.get(name, {}) if fix is None else fix
+    command_class = COMMAND_CLASSES.get(name)
     report = []
     part = Path(dest).with_name(Path(dest).name + ".part")
     try:
@@ -182,6 +218,11 @@ def patch(src, dest, fix=None):
                     data, n = _patch_class(data, fix.get("consts", {}), fix.get("lines"))
                     if n:
                         report.append(f"{item.filename}: {n} name{'' if n == 1 else 's'}")
+                if item.filename == command_class:
+                    data, helper = _commands(data, name, zin)
+                    if helper:
+                        zout.write(Path(__file__).with_name(helper + ".class"), f"craftkit/{helper}.class")
+                        report.append(f"{item.filename}: command completion")
                 zout.writestr(item, data)
         part.replace(dest)
     finally:

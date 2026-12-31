@@ -32,6 +32,8 @@ def main():
         "--icon", str(ROOT / "ui" / "icon.ico"),
         "--add-data", f"{ROOT / 'ui'};ui",
         "--add-data", f"{ROOT / 'craftkit' / 'TrackingCompass.class'};craftkit",
+        "--add-data", f"{ROOT / 'craftkit' / 'ChallengeCommands.class'};craftkit",
+        "--add-data", f"{ROOT / 'craftkit' / 'TornadoCommand.class'};craftkit",
         "--collect-submodules", "craftkit",
         "--hidden-import", "pystray._win32",      # the tray icon's Windows backend is loaded by name
         "--hidden-import", "nbtlib",              # Inventories
