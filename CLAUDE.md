@@ -2,13 +2,14 @@
 
 A Windows desktop app (pywebview) for running Minecraft: Java Edition servers: a Python backend in `craftkit/` behind
 one `Api` class, and a single-page UI in `ui/` (`index.html`, `app.js`, `app.css`, and `help.js`, the Help page's text). Sibling of ForgeKit
-(`../ForgeKit`), whose design system it copies. Not a git repo.
+(`../ForgeKit`), whose design system it copies. GitHub Pages publishes `docs/` from `main`.
 
 ## Read first
 | For | Read |
 |---|---|
 | What the app does (for people on GitHub) | `README.md` |
 | Folder layout, what CraftKit adds to a server folder, command lines | `DEVELOPING.md` |
+| Challenge JARs, helpers, regression checks and public downloads | `CHALLENGES.md` |
 | The UI's components and design tokens | `../ForgeKit/.claude/skills/forgekit-new-tool/references/architecture.md` (sections 4 and 5 apply here too) |
 
 ## How the app is put together
@@ -109,8 +110,8 @@ one `Api` class, and a single-page UI in `ui/` (`index.html`, `app.js`, `app.css
   region files emptied by trimming (the world is zipped first), and half-made copies when a clone or import fails.
 - Config files are copied to `backups/configs/` before every save or tuning change (`configs.keep_copy`);
   `props.write` does it itself, so every writer of `server.properties` is covered.
-- The owner's challenge jars in Downloads are originals: copy from them, never change or move them. The patched
-  copies are for the owner's own use; they aren't ours to hand out.
+- Preserve the original challenge JARs in Downloads. Keep local imports private. The owner confirmed redistribution
+  permission for the 23 builds under `challenges/community/` on 2026-12-30. See `CHALLENGES.md` for the release workflow.
 - Agreements are the owner's click, never ours: the Minecraft EULA, and BlueMap's `accept-download`.
 - A spark profile is uploaded to spark's own site; the dialog says so before it runs.
 - Removing a server from the list never touches its folder.

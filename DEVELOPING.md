@@ -9,12 +9,13 @@ ui/                 index.html, app.js, app.css, icon; help.js is the Help page'
                     themes/ holds the Glass theme's pictures
 tools/              build_exe.py, build_challenges.py, shortcuts.py, make_icon.py; playit.exe and ngrok.exe on first use;
                     cover/ is the README's cover picture (cover.html, drawn into docs/img/cover.png by render.py)
-challenges/         the challenge library (jars); challenges-src/ is the source of CraftKit's own four
+challenges/         local library and four built-in JARs. community/ contains separate public downloads
+challenges-src/     Java sources for four built-in games and three helpers for imported plugins
 servers/            default home for servers CraftKit creates (changeable in Settings)
 runtimes/           Java runtimes, one folder per major version
 cache/              version lists, temporary downloads, and the JDK and Paper API build_challenges.py compiles with
 icons/              the Desktop shortcut's copy of icon.ico
-docs/               the GitHub Pages site (index.html, style.css, site.js; img/ holds Dark screenshots as WebP);
+docs/               GitHub Pages home and Plugins page (plugins.html, plugins.css, plugins.js)
                     published from Settings > Pages, branch main, folder /docs; preview: python -m http.server -d docs
 settings.json       app settings and secrets
 servers.json        the servers CraftKit knows about
@@ -27,11 +28,11 @@ from SpigotMC or Hangar, and `resourcepack/` for a hosted resource pack.
 
 ## Command lines
 
-Run from the CraftKit folder.
+Run from the CraftKit folder. See [Challenge plugins](CHALLENGES.md) for patching, testing and publishing.
 
 ```
 python tools/build_exe.py                      dist/CraftKit/CraftKit.exe (needs pyinstaller); build.bat does the same
-python tools/build_challenges.py [Name ...]    CraftKit's own challenge plugins into challenges/
+python tools/build_challenges.py [Name ...]    built-in JARs into challenges/ and helper classes into craftkit/
 python tools/shortcuts.py [--source | --remove]
 
 python -m craftkit.engines versions paper [--snapshots]
