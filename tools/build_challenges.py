@@ -71,8 +71,9 @@ def api_jars(home):
 
 def build(name, home, jars):
     src = SRC / name
-    sources = sorted((src / "src").rglob("*.java"))
-    if not (src / "plugin.yml").is_file() or not sources:
+    helper = name == "TrackingCompass"
+    sources = [SRC / "TrackingCompass.java"] if helper else sorted((src / "src").rglob("*.java"))
+    if not helper and (not (src / "plugin.yml").is_file() or not sources):
         sys.exit(f"{name}: challenges-src/{name} needs a plugin.yml and src/**/*.java")
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
@@ -84,6 +85,10 @@ def build(name, home, jars):
                             "-encoding", "UTF-8", "-d", str(tmp / "classes"), f"@{args}"], capture_output=True, text=True)
         if r.returncode:
             sys.exit(f"{name} didn't compile:\n{r.stdout}{r.stderr}")
+        if helper:
+            shutil.copyfile(tmp / "classes/craftkit/TrackingCompass.class", ROOT / "craftkit/TrackingCompass.class")
+            print("Built TrackingCompass.class for jarpatch")
+            return
         paths.CHALLENGES.mkdir(parents=True, exist_ok=True)
         dest = paths.CHALLENGES / f"{name}.jar"
         part = dest.with_name(dest.name + ".part")
@@ -96,7 +101,7 @@ def build(name, home, jars):
 
 
 def main():
-    names = sys.argv[1:] or sorted(p.name for p in SRC.iterdir() if p.is_dir())
+    names = sys.argv[1:] or ["TrackingCompass", *sorted(p.name for p in SRC.iterdir() if p.is_dir())]
     home = jdk()
     jars = api_jars(home)
     for name in names:

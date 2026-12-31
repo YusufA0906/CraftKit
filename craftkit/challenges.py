@@ -28,15 +28,15 @@ LIBSDISGUISES = "https://api.github.com/repos/libraryaddict/LibsDisguises/releas
 #   always: it is active whenever it is installed (no start command)     needs: helper plugins it requires
 #   warn: something the owner should know before using it
 CATALOGUE = {
-    "ManHunt": ("Manhunt", "One player runs, the others hunt. Each hunter gets a compass that points at the runner; right-click it to update.",
+    "ManHunt": ("Manhunt", "One player runs, the others hunt. Each hunter gets a compass that automatically tracks the nearest runner.",
                 "/hunter add <name> · /hunter remove <name>", {}),
-    "AssassinHunt": ("Assassin", "Like Manhunt, with an assassin instead of hunters: they kill in one hit, but can't move while the runner is looking at them. They get a tracking compass too.",
+    "AssassinHunt": ("Assassin", "Like Manhunt, with an assassin instead of hunters: they kill in one hit, but can't move while the runner is looking at them. Their compass automatically tracks the nearest runner.",
                      "/assassin add <name> · /assassin remove <name>", {}),
     "DeathSwap": ("Death Swap", "Two paired players swap places every few minutes. Set a trap where you stand and hope the other one dies from it.",
                   "/deathswap add <player 1> <player 2> · /deathswap start · /deathswap stop · /deathswap remove <player>", {}),
     "BlockShuffle": ("Block Shuffle", "Every round each player is told a block to find and stand on before the time runs out.",
                      "/blockshuffle start · /blockshuffle stop · /blockshuffle pause", {}),
-    "UltimateTag": ("Ultimate Tag", "Paired players take turns hunting each other in timed rounds, with a compass that points at the other one.",
+    "UltimateTag": ("Ultimate Tag", "Paired players take turns hunting each other in timed rounds, with a compass that automatically tracks their opponent.",
                     "/ultimatetag add <player 1> <player 2> · /ultimatetag start <hunter> · /ultimatetag remove <player>", {}),
     "SharedHealth": ("Shared health", "Everyone shares one health and hunger bar: what hurts, heals or feeds one player does the same to all, and one death kills everyone.",
                      "/sharedhealth start · /sharedhealth stop", {}),
@@ -73,7 +73,7 @@ CATALOGUE = {
     "EnderdragonBattle": ("Ender Dragon battle", "One player becomes the Ender Dragon and fights the others, who get a slayer kit.",
                           "/enderdragonbattle set <player> · /enderdragonbattle remove <player> · /enderdragonbattle kit · /enderdragonbattle toggleglow",
                           {"needs": ["LibsDisguises"]}),
-    "WorldContoller": ("World controller", "One player controls the world against the others: turning into mobs, changing the time, throwing things at them.",
+    "WorldContoller": ("World controller", "One player controls the world against the others: turning into mobs, changing the time, throwing things at them. Their compass automatically tracks the nearest non-controller.",
                        "/controller add <name> · /controller remove <name> · /controller toggleglow", {"needs": ["LibsDisguises"]}),
 }
 

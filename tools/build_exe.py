@@ -31,6 +31,7 @@ def main():
         "--onedir",                           # starts fast; onefile would unpack everything on every launch
         "--icon", str(ROOT / "ui" / "icon.ico"),
         "--add-data", f"{ROOT / 'ui'};ui",
+        "--add-data", f"{ROOT / 'craftkit' / 'TrackingCompass.class'};craftkit",
         "--collect-submodules", "craftkit",
         "--hidden-import", "pystray._win32",      # the tray icon's Windows backend is loaded by name
         "--hidden-import", "nbtlib",              # Inventories

@@ -6,7 +6,8 @@ attributes) for plugins built against an old API by itself. What it can't transl
     text    a line of a text file in the jar (blocks.txt, plugin.yml)
     consts  a whole text constant of a compiled class: a name, or the name of a class or method that moved
     lines   one line of a multi-line text constant (a list of item names kept as one string)
-    bytes   an exact run of code bytes, swapped for another of the same length (used once, to drop one call)
+    bytes   an exact run of code bytes, swapped for another of the same length
+    compass start automatic tracking and retain manual compass updates
 
 Apart from those, a class is byte-for-byte what it was. A fix whose target isn't found changes nothing, so a jar
 that is already new, or a different build under the same name, passes through untouched.
@@ -22,6 +23,9 @@ from pathlib import Path
 
 # Found by loading each plugin on Paper 26.3 and checking every API call it makes against that server's API.
 FIXES = {
+    "ManHunt": {"compass": ("georgenotfound/manhunt/ManHunt.class", "2c2db900400100b900440200", "2a2ab900040300")},
+    "AssassinHunt": {"compass": ("georgenotfound/assassinhunt/AssassinHunt.class", "2c2db900520100b900560200", "2a2ab900060300")},
+    "UltimateTag": {"compass": ("me/yusufali/ultimateTag/UltimateTag.class", "2c1904b900ef0100b900f30200", "2a2ab9001e0300")},
     # two block and item names changed: GRASS_PATH (1.17) and SCUTE (1.20.5)
     "BlockShuffle": {"text": {"blocks.txt": {"GRASS_PATH": "DIRT_PATH"}}},
     "RandomBlockLook": {"text": {"blocks.txt": {"GRASS_PATH": "DIRT_PATH"}}},
@@ -39,6 +43,7 @@ FIXES = {
     # also: a sheep disguise's colour now comes back as a DyeColor directly, so the conversion call after it is taken
     # out (its three bytes become "do nothing") and the first call's return type is renamed to match
     "WorldContoller": {"text": {"plugin.yml": {"depend: [LibsDisguises, ProtocolLib]": "depend: [LibsDisguises]"}},
+                       "compass": ("georgenotfound/supermobs/SuperMobs.class", "2c2db900cd0100b901340200", "2ab80012b900130300"),
                        "bytes": {"georgenotfound/supermobs/SuperMobs.class": [("b60187b60188", "b60187000000")]},
                        "consts": {"setShowName": "setKeepDisguiseOnPlayerDeath",
                                   "()Lme/libraryaddict/disguise/disguisetypes/AnimalColor;": "()Lorg/bukkit/DyeColor;"}},
@@ -57,7 +62,7 @@ def plugin_name(jar):
 
 
 def _constants(data):
-    """[(offset of the entry, its bytes)] for every text constant of a class file."""
+    """Return text constants with offsets, and the end of the constant pool."""
     n = struct.unpack(">H", data[8:10])[0]
     out, i, at = [], 1, 10
     while i < n:
@@ -80,13 +85,51 @@ def _constants(data):
         else:
             raise ValueError(f"unknown constant type {t}")
         i += 1
-    return out
+    return out, at
+
+
+COMPASS = "craftkit/TrackingCompass"
+
+
+def _redirect(data, old, prefix, method, descriptor):
+    """Replace a five-byte invokeinterface with invokestatic and two NOPs, preserving branch offsets."""
+    _, end = _constants(data)
+    if data.count(old, end) != 1:
+        return data
+
+    def utf8(value):
+        return struct.pack(">BH", 1, len(value)) + value
+
+    n = struct.unpack_from(">H", data, 8)[0]
+    extra = (utf8(COMPASS.encode()) + struct.pack(">BH", 7, n) + utf8(method)
+             + utf8(descriptor) + struct.pack(">BHH", 12, n + 2, n + 3)
+             + struct.pack(">BHH", 10, n + 1, n + 4))
+    new = prefix + struct.pack(">BHH", 0xb8, n + 5, 0)
+    return data[:8] + struct.pack(">H", n + 6) + data[10:end] + extra + data[end:].replace(old, new)
+
+
+def _patch_compass(data, pattern, registration):
+    # Accept the original build and the earlier click-only patch.
+    if b"setCompassTarget" not in data or b"registerEvents" not in data:
+        return data
+    original = data
+    if COMPASS.encode() not in data:
+        old = bytes.fromhex(pattern)
+        # Load event (local 1) instead of player (2), keeping target.getLocation().
+        data = _redirect(data, old, b"\x2b" + old[1:-5], b"point",
+                         b"(Lorg/bukkit/event/player/PlayerInteractEvent;Lorg/bukkit/Location;)V")
+        if data == original:
+            return original
+    old = bytes.fromhex(registration)
+    patched = _redirect(data, old, old[:-5], b"register",
+                        b"(Lorg/bukkit/plugin/PluginManager;Lorg/bukkit/event/Listener;Lorg/bukkit/plugin/Plugin;)V")
+    return original if patched == data else patched
 
 
 def _patch_class(data, swaps, lines):
     """The class with some text constants replaced. Returns (new bytes, how many were replaced)."""
     out, last, count = bytearray(), 0, 0
-    for at, raw in _constants(data):
+    for at, raw in _constants(data)[0]:
         text = raw.decode("utf-8", "replace")
         new = swaps.get(text)
         if new is None and lines and "\n" in text:
@@ -109,8 +152,20 @@ def patch(src, dest, fix=None):
     part = Path(dest).with_name(Path(dest).name + ".part")
     try:
         with zipfile.ZipFile(src) as zin, zipfile.ZipFile(part, "w", zipfile.ZIP_DEFLATED) as zout:
+            compass_class, pattern, registration = fix.get("compass", (None, None, None))
+            patched = None
+            if compass_class in zin.namelist():
+                original = zin.read(compass_class)
+                patched = _patch_compass(original, pattern, registration)
+                if patched != original:
+                    zout.write(Path(__file__).with_name("TrackingCompass.class"), COMPASS + ".class")
+                    report.append(f"{compass_class}: automatic compass tracking")
+                else:
+                    patched = None
             for item in zin.infolist():
-                data = zin.read(item.filename)
+                if patched and item.filename == COMPASS + ".class":
+                    continue
+                data = patched if patched and item.filename == compass_class else zin.read(item.filename)
                 if item.filename in fix.get("text", {}):
                     text = data.decode("utf-8")
                     for old, new in fix["text"][item.filename].items():
